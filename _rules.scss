@@ -1,5 +1,5 @@
 // Shared layout/typography rules. Colours come from the palette variables
-// defined in styles-light.scss / styles-dark.scss.
+// defined in styles.scss. Aesthetic: calm light "code editor".
 
 html,
 body {
@@ -9,13 +9,15 @@ body {
 body {
   letter-spacing: -0.005em;
 }
-/* very faint warm wash at the top of each page */
+/* faint dot grid (like an editor canvas), fading out down the page */
 body::before {
   content: "";
   position: fixed;
-  inset: 0 0 auto 0;
-  height: 420px;
-  background: radial-gradient(60% 100% at 50% 0%, $glow, transparent 70%);
+  inset: 0;
+  background-image: radial-gradient($grid 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  mask-image: linear-gradient(to bottom, #000, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -28,9 +30,9 @@ body::before {
   background: $selection;
 }
 
-/* Navbar */
+/* Navbar = editor tab bar */
 .navbar {
-  background: rgba($bg, 0.8) !important;
+  background: rgba($bg, 0.85) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid $line;
@@ -38,41 +40,58 @@ body::before {
 .navbar-brand,
 .navbar .navbar-title {
   font-family: $font-family-monospace;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 500;
   letter-spacing: 0;
   color: $fg !important;
+}
+.navbar .navbar-title::before {
+  content: "~/";
+  color: $accent;
+  margin-right: 0.1rem;
 }
 .navbar .nav-link,
 .navbar .quarto-navbar-tools a,
 .navbar .bi {
   color: $muted !important;
-  font-size: 0.92rem;
-  transition: color 0.15s ease;
+  font-family: $font-family-monospace;
+  font-size: 0.82rem;
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.navbar .nav-link:hover,
-.navbar .nav-link.active,
-.navbar .quarto-navbar-tools a:hover {
+.navbar .nav-link {
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem !important;
+  margin: 0 0.1rem;
+}
+.navbar .nav-link:hover {
   color: $fg !important;
+  background: rgba($fg, 0.05);
 }
 .navbar .nav-link.active {
+  color: $fg !important;
+  background: $surface;
+  box-shadow: inset 0 -2px 0 $accent, 0 0 0 1px $line;
   font-weight: 500;
+}
+.navbar .quarto-navbar-tools a:hover {
+  color: $fg !important;
 }
 .navbar-toggler {
   border-color: $line-strong;
 }
 
-/* Footer */
+/* Footer = status bar */
 .nav-footer {
   border-top: 1px solid $line !important;
-  font-size: 0.85rem;
+  font-family: $font-family-monospace;
+  font-size: 0.75rem;
   color: $muted;
 }
 .nav-footer a {
   color: $muted;
 }
 .nav-footer a:hover {
-  color: $fg;
+  color: $accent;
 }
 
 /* Links in prose: quiet underline, accent on hover */
@@ -96,28 +115,31 @@ body::before {
   color: $fg;
 }
 
-/* Headings: tiny "// " prefix for a code-comment feel */
+/* Headings: monospace, with a code-comment "//" prefix on sections */
+h1, h2, h3, h4, h5, h6,
+.quarto-title h1.title {
+  font-family: $font-family-monospace;
+}
 main h2::before {
   content: "// ";
-  font-family: $font-family-monospace;
   font-weight: 400;
-  color: $accent;
-  opacity: 0.85;
+  color: $comment;
 }
 main h2 {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
   border-bottom: 1px solid $line;
   padding-bottom: 0.5rem;
   margin-top: 2.4rem;
 }
 main h3 {
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   color: $fg;
 }
 .quarto-title h1.title,
 main h1.title {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 hr {
@@ -128,25 +150,26 @@ hr {
 /* Code */
 code {
   font-size: 0.85em;
+  border-radius: 4px;
 }
 pre {
   border: 1px solid $line;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
-/* Listing cards (Projects & Articles) */
+/* Listing cards (Projects & Articles) — editor panels */
 .quarto-grid-item {
   background: $surface;
   border: 1px solid $line;
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   box-shadow: none;
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .quarto-grid-item:hover {
-  border-color: $line-strong;
+  border-color: rgba($accent, 0.55);
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px -18px $shadow;
+  box-shadow: 0 14px 30px -20px $shadow;
 }
 .quarto-grid-item .card-img-top {
   padding: 0;
@@ -155,8 +178,9 @@ pre {
 .quarto-grid-item .card-title,
 .quarto-grid-item .listing-title {
   color: $fg;
+  font-family: $font-family-monospace;
   font-weight: 600;
-  font-size: 1.02rem;
+  font-size: 0.92rem;
 }
 .quarto-grid-item .card-subtitle,
 .quarto-grid-item .listing-description,
@@ -167,23 +191,30 @@ pre {
 .quarto-grid-item .card-attribution,
 .quarto-grid-item .card-date {
   font-family: $font-family-monospace;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: $muted;
 }
 .quarto-listing-category .category,
 .quarto-listing-category .category:hover {
   color: $muted;
+  font-family: $font-family-monospace;
+  font-size: 0.82rem;
 }
 .quarto-grid-item .listing-categories .listing-category,
 .listing-category {
   font-family: $font-family-monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   background: transparent;
   color: $muted;
   border: 1px solid $line-strong;
-  border-radius: 999px;
-  padding: 0.12rem 0.6rem;
+  border-radius: 4px;
+  padding: 0.1rem 0.5rem;
   transition: color 0.15s ease, border-color 0.15s ease;
+}
+.listing-category::before {
+  content: "#";
+  color: $accent;
+  margin-right: 1px;
 }
 .listing-category:hover {
   color: $accent;
@@ -192,14 +223,32 @@ pre {
 
 /* Profile page */
 .about-entity .about-contents h1.title {
-  font-size: 2.8rem;
-  letter-spacing: -0.035em;
+  font-size: 1.7rem;
+  letter-spacing: -0.04em;
   margin-bottom: 0.2rem;
+}
+/* blinking caret after the name */
+.about-entity .about-contents h1.title::after {
+  content: "_";
+  color: $accent;
+  margin-left: 0.05em;
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-entity .about-contents h1.title::after {
+    animation: none;
+  }
 }
 .about-entity .about-contents .quarto-title-banner,
 .about-entity .about-contents p.subtitle {
   color: $muted;
-  font-size: 1.05rem;
+  font-family: $font-family-monospace;
+  font-size: 0.9rem;
 }
 .about-entity .about-image {
   border: 1px solid $line-strong;
@@ -209,19 +258,20 @@ pre {
 }
 .about-entity .about-links .about-link {
   border: 1px solid $line-strong;
-  background: transparent;
+  background: $surface;
   color: $fg;
-  border-radius: 999px;
-  padding: 0.35rem 0.95rem;
-  font-size: 0.88rem;
+  border-radius: 6px;
+  padding: 0.3rem 0.85rem;
+  font-family: $font-family-monospace;
+  font-size: 0.78rem;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .about-entity .about-links .about-link:hover {
-  border-color: $muted;
+  border-color: $accent;
+  color: $accent;
   background: $surface;
-  color: $fg;
 }
-/* last link (Download CV) is the primary, filled pill */
+/* last link (Download CV) is the primary action, like a "Run" button */
 .about-entity .about-links .about-link:last-child {
   background: $cta-bg;
   border-color: $cta-bg;
@@ -229,7 +279,9 @@ pre {
   font-weight: 500;
 }
 .about-entity .about-links .about-link:last-child:hover {
-  opacity: 0.88;
+  background: darken($cta-bg, 6%);
+  border-color: darken($cta-bg, 6%);
+  color: $cta-fg;
 }
 
 /* Blog listing: deliberately plain */
@@ -263,7 +315,7 @@ pre {
 .pub-year {
   font-family: $font-family-monospace;
   color: $accent;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
   margin: 1.8rem 0 0.2rem;
 }

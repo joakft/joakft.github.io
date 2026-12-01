@@ -1,22 +1,24 @@
 /*-- scss:defaults --*/
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
-// Sand / cream — soft, low contrast
-$bg: #f5f1e8;
-$surface: #faf7f0;
-$line: #e6dfd0;
-$line-strong: #d6ccb8;
-$fg: #2f2c27;
-$muted: #8a8477;
-$accent: #b5573a;
-$cta-bg: #2f2c27;
-$cta-fg: #f5f1e8;
-$glow: rgba(214, 190, 150, 0.22);
-$selection: rgba(181, 87, 58, 0.22);
-$shadow: rgba(80, 60, 30, 0.35);
+// Cool paper-grey "editor" palette (One Light-ish) — soft contrast, blue accent
+$bg: #f4f5f8;
+$surface: #fbfbfd;
+$line: #e2e5eb;
+$line-strong: #cdd2dc;
+$fg: #2b2f3a;
+$muted: #7d8494;
+$accent: #3a6fe0;
+$accent-2: #a626a4; // purple, used sparingly (inline code)
+$comment: #9aa1b0;
+$cta-bg: #3a6fe0;
+$cta-fg: #ffffff;
+$grid: rgba(58, 80, 130, 0.07);
+$selection: rgba(58, 111, 224, 0.2);
+$shadow: rgba(40, 60, 110, 0.35);
 
 $body-bg: $bg;
-$body-color: #4d4943;
+$body-color: #474c59;
 $primary: $accent;
 $link-color: $fg;
 $link-hover-color: $accent;
@@ -24,19 +26,20 @@ $link-decoration: none;
 $headings-color: $fg;
 $headings-font-weight: 600;
 $border-color: $line;
-$border-radius: 10px;
+$border-radius: 6px;
 $font-family-sans-serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 $font-family-monospace: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+$headings-font-family: $font-family-monospace;
 
 $navbar-bg: $bg;
 $navbar-fg: $muted;
 $navbar-hl: $fg;
-$footer-bg: $bg;
+$footer-bg: $surface;
 $footer-fg: $muted;
 $card-bg: $surface;
 $card-border-color: $line;
-$code-bg: #efe9dc;
-$code-color: #9a4a30;
+$code-bg: #eceef3;
+$code-color: $accent-2;
 $input-bg: $surface;
 
 /*-- scss:rules --*/
