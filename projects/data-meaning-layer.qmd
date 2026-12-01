@@ -1,0 +1,234 @@
+---
+title: "The meaning layer of a data platform"
+subtitle: "Governance, data mesh, semantic layers and the medallion pattern: where each one lives, who owns it, and what it changes for your job."
+date: 2026-12-01
+image: ../images/dp-meaning-hero.svg
+categories: [governance, semantic-layer, data-mesh, medallion]
+description: "A plain-language map of the ideas that decide what data means and who may use it, sorted by what they decide, where they live relative to the platform, and what they ask of an analyst."
+---
+
+![](../images/dp-meaning-hero.svg){fig-align="center" width=70%}
+
+Platform engineers move and store data. A second set of ideas decides whether that data can be trusted and used: what a number means, who is allowed to see it, who is responsible when it is wrong, and how all of that is divided between teams. Governance, semantic layers, the medallion pattern, data products and data mesh all live there.
+
+They are easy to find confusing. They come from different eras and different vendors, they overlap, and each is described as both a technology and an organizational idea. This article sorts them by the question each answers, says where each lives relative to the platform, and spells out what each asks of someone whose job is analysis, science or decisions. It is the companion to [what an analyst actually needs to know about data platforms](data-platforms-for-analysts.qmd).
+
+The short version: **these ideas are mostly decisions about definitions and people, and the platform is where they are enforced.** Your job is to be a sharp user of them and, in a few places, an owner.
+
+## Two questions behind the jargon
+
+Almost every term answers one of two questions:
+
+- **What does this data mean, and can I rely on it?** Medallion layers, semantic layers, data products and contracts, catalogs and lineage.
+- **Who may do what with it, and who answers for it?** Governance, ownership, data mesh.
+
+The first is about *meaning*. The second is about *rules and responsibility*. A platform can host and enforce both, but it cannot decide either: a warehouse does not know what an active customer is, or whether marketing may see email addresses.
+
+That also answers the usual confusion about whether these things live inside or outside the platform. The *decisions* live outside it, in the organization and in the analytics layer. The *enforcement* lives inside it, in access controls, tests and tooling. When someone says "we need governance", the useful follow-up is always: who decides, and where is it enforced?
+
+## A map: where each idea lives
+
+The diagram shows the usual flow from sources to consumers, who typically owns each stretch, and the rails that cut across all of it.
+
+![](../images/dp-medallion.svg){fig-align="center"}
+
+The same information as a table, with the column that matters most for you last:
+
+| Idea | The question it answers | Decided by | Lives in | Your part |
+|---|---|---|---|---|
+| Medallion layers | How does raw data become usable? | Data engineering and analytics engineering | The warehouse or lakehouse, and the transformation code | Query the right layer; own gold models if you are on the analytics side |
+| Semantic layer | What does this metric mean, everywhere? | Metric owners in analytics, finance and product | A definition layer on top of gold tables | Define, review and validate metrics |
+| Data products and contracts | What can I rely on from this dataset? | The producing team, with its consumers | A contract in code, between producer and consumer | Say what you need, review changes, add tests |
+| Catalog, lineage, observability | Where does this come from, and is it healthy? | The platform team picks tools; everyone fills them | Platform tooling | Use it daily, write descriptions, certify datasets |
+| Governance | Who may do what, and who answers for it? | Security, legal, privacy and data leadership | Policy in the organization, enforcement in the platform | Request access properly, handle personal data correctly |
+| Data mesh | Who owns which data? | Company leadership | The org chart, supported by a self-serve platform | Possibly sit in a domain team and own its data products |
+
+Read the "decided by" column: it is almost entirely people. That is where most of the difficulty is.
+
+## The medallion pattern: layers of trust
+
+The medallion pattern organizes data into layers that get progressively more refined. The names *bronze*, *silver* and *gold* were popularised by Databricks, but the idea is older and widespread: dbt projects use staging, intermediate and marts for the same job, and plenty of companies say raw, core and curated. The names are not a standard. Learn your company's.
+
+- **Bronze** is data as it landed: append-only, with duplicates and late events, with its history preserved. No business logic.
+- **Silver** is cleaned and conformed: typed, deduplicated, standard keys, sensitive fields handled. Still close to the source, but trustworthy at row level.
+- **Gold** is built for use: business definitions applied, stable names, aggregates and marts that answer common questions.
+
+Here is one order event moving through the layers:
+
+| Layer | What an order looks like | Typical rules |
+|---|---|---|
+| Bronze | JSON events exactly as received, duplicates and late updates included | Append only, keep everything, no business logic |
+| Silver | One row per order, typed, deduplicated, currency normalized | Quality checks, standard keys, documented columns |
+| Gold | Daily net revenue per market, refunds netted | Business definitions, stable names, owned and tested |
+
+The silver step is often a few lines of SQL. In warehouses that support `QUALIFY`, deduplication looks like this:
+
+```sql
+-- silver: one row per order, the latest version wins
+create or replace table silver.orders as
+select *
+from bronze.order_events
+qualify row_number() over (
+  partition by order_id
+  order by updated_at desc
+) = 1;
+```
+
+**Who owns what.** Bronze and most of silver usually belong to data engineering. Gold belongs to analytics engineering or, in a mesh, to the business domain. The handover between silver and gold is the line that matters for you, and it is blurrier than the diagram suggests.
+
+**Which layer to query.** Default to gold. Go to silver when gold dropped detail you need, for example row-level data for an experiment analysis. Go to bronze to investigate a discrepancy, not to build recurring analyses. If you need bronze regularly, something is missing upstream and the right move is to ask for it.
+
+**The failure mode.** Layers become labels when every team builds its own "gold" straight from bronze. The pattern only helps when each layer has an owner, a contract with the next layer and tests that run.
+
+## The semantic layer: one definition, many consumers
+
+Every company has a version of this meeting: three dashboards show three different revenue figures, and everyone is technically right. A semantic layer (also called a metrics layer) exists to end it. It is a place where business concepts are defined once, as code, and every consumer asks it for the metric instead of re-implementing it.
+
+A definition states more than a formula. Here is an illustrative one, not the syntax of any particular tool:
+
+```yaml
+metric: net_revenue
+description: Revenue from completed orders, net of refunds.
+owner: finance-analytics
+source: gold.orders_daily
+expression: sum(gross_amount) - sum(refund_amount)
+time_dimension: order_date        # event time, UTC
+dimensions: [market, channel, platform]
+filters: [is_test_order = false]
+caveats:
+  - Refunds are booked on the refund date, not the order date.
+```
+
+It sits between the gold tables and the tools that read them: BI products, notebooks, APIs and, increasingly, AI assistants that answer questions in natural language. Those assistants tend to be more reliable when they query defined metrics than when they guess joins and filters from table names.
+
+**Where it lives.** It is hosted on the platform, but it is analytics work. Implementations include the dbt Semantic Layer (MetricFlow), Cube, LookML in Looker and AtScale, and warehouse vendors are adding native versions. It differs from a dbt model: a model builds a table; a semantic layer defines how to *query* tables.
+
+**Your part.** This is one of the places an analyst should own things. A good definition names an owner, the formula, the grain, the time semantics (event time or processing time), the filters, the known caveats, and how it was validated against a source of truth.
+
+**Limits to know.**
+
+- It does not fix a wrong grain or a bad join; it makes them consistent everywhere.
+- Ratios and distinct counts are not additive, so a metric defined for one slice cannot just be summed across slices.
+- Experiment analysis usually needs row-level data, not pre-aggregated metrics, so the semantic layer complements it rather than replacing it.
+- A semantic layer that lives inside one BI tool locks the definitions to that tool.
+
+## Data products and data contracts
+
+A **data product** is a dataset treated like software someone depends on: it has an owner, documentation, a promised freshness and quality, a versioned interface and a way to be found. A **data contract** is the written agreement behind it, between the team that produces data and the teams that consume it.
+
+Contracts matter most at the first boundary, where application events leave the product and enter the data platform. Without one, a developer renames a field, nobody is told, and last month's experiment dashboard quietly breaks. An illustrative contract for one event:
+
+```yaml
+event: order_completed
+owner: checkout-team
+version: 3
+fields:
+  order_id:    {type: string, required: true}
+  amount:      {type: decimal, unit: EUR, required: true}
+  user_id:     {type: string, pii: pseudonymous}
+  occurred_at: {type: timestamp, tz: UTC}
+delivery:
+  freshness: 15 minutes
+  completeness: ">= 99.5% of orders"
+breaking_changes: announce 30 days ahead
+```
+
+**Where it lives.** At the boundary between producers (software engineering) and consumers (analytics), kept as code and checked automatically: schema validation at ingestion, tests in the pipeline, a review step when a contract changes.
+
+**Your part.** Say what you need, ideally before the event exists. Experimentation is the clearest case: assignment and exposure events need a precise definition, because every treatment effect estimate depends on them. Review proposed changes, and add tests for the properties your analyses rely on.
+
+## Catalogs, lineage and observability
+
+Three tools answer three questions you ask every week:
+
+| Question | Tool | Examples | Your move |
+|---|---|---|---|
+| Where is this data and what does it mean? | Data catalog | DataHub, Collibra, Atlan, Unity Catalog, dbt docs | Search first; write descriptions for what you build |
+| What does this depend on, and what depends on it? | Lineage | Usually part of the catalog or the transformation tool | Check it before changing or retiring anything |
+| Is it healthy right now? | Observability | Freshness, volume and schema checks, alerting | Know which datasets your decisions depend on and whether they are monitored |
+
+The tools are platform choices, but they are only as good as the people filling them. A catalog nobody updates is worse than none, because it looks authoritative.
+
+## Governance: rules, enforcement and people
+
+Governance is the set of rules, owners and processes that decide who may use which data, for what purpose, and who is accountable for its quality. It has three parts, and confusing them is the main reason it feels opaque:
+
+- **Policy** is decided by the organization: security, legal, privacy and data leadership. It says what is allowed. Typical elements are data classification (public, internal, confidential, personal), retention periods, and purpose limits.
+- **Enforcement** is done by the platform: role-based access, row and column security, masking, tags, audit logs, automated retention. This is the part you see as "I cannot query that table".
+- **Stewardship** is done by people: named owners for datasets and definitions who approve access, answer questions and fix problems.
+
+**Personal data in practice.** Privacy regulation, such as GDPR in the EU and LGPD in Brazil, shapes much of this. The ideas that affect analysts are consistent: collect and keep only what you need, use data for the purpose it was collected for, delete it when the retention period ends, and honour requests from individuals. Two points are worth remembering. Pseudonymised data, such as hashed user ids, is still personal data under GDPR; only data that cannot reasonably be tied back to a person is anonymous. And copies count: a personal-data column pasted into a sandbox table is a new place that has to be governed.
+
+**What to do day to day.**
+
+- Request access through the proper channel and state the purpose.
+- Prefer masked or aggregated views over raw personal data.
+- Do not export or copy personal data to places the platform cannot see.
+- Know the retention rules for the datasets you use.
+- Document the source and owner of what you publish.
+
+Good governance is felt as speed with safety: access requests resolved in hours, sensitive columns tagged automatically, clear owners. Bad governance is felt as a queue and a shared drive of exceptions. If yours is the second kind, the useful move is to propose small, automatable rules, not to route around them.
+
+## Data mesh: who owns the data
+
+Data mesh is an organizational idea, introduced around 2019 by Zhamak Dehghani, for companies where a single central data team had become a bottleneck. It rests on four principles: domain teams own their data, data is treated as a product, a self-serve platform makes that practical, and governance is federated rather than central.
+
+![](../images/dp-topologies.svg){fig-align="center"}
+
+Three common setups, in rough order of how much ownership is spread out:
+
+- **Centralized.** One data team builds everything. Standards are consistent, but every request joins a queue.
+- **Hub and spoke.** A central platform team sets tools and standards, and analysts are embedded in business domains. This is the most common arrangement in practice.
+- **Mesh.** Domains own and publish their own data products on a shared self-serve platform, under common rules.
+
+**What it changes for you.** You may sit inside a domain team and own its data products, including their quality and documentation. The central platform team moves from building pipelines to providing tools. Cross-domain questions get harder, because the pieces are owned separately and need shared definitions of things like customer and product.
+
+**Honest caveats.** Mesh is an organizational decision, not a technology you can buy. It needs a mature platform and strong shared standards, or it produces duplicated work and uneven quality. Few companies adopt all four principles; many adopt parts, such as domain-owned models and contracts, and call it a mesh. When someone says "we are moving to a mesh", ask which of the four principles they mean, and what happens to cross-domain metrics.
+
+## How one number travels
+
+Take a single figure, *net revenue per active user*, and follow it through everything above.
+
+1. The app emits an `order_completed` event under a **contract** owned by the checkout team.
+2. Ingestion lands the raw events in **bronze**, history intact.
+3. Pipelines clean, deduplicate and mask personal fields into **silver**, following **governance** rules for personal data.
+4. The domain team, under a **mesh** or hub-and-spoke model, builds **gold** daily tables and owns their tests.
+5. The **semantic layer** defines `net_revenue` and `active_user` once, with owners.
+6. A dashboard, a notebook and an experiment readout all ask the semantic layer for the metric.
+7. **Lineage** records the whole path, the **catalog** describes it, and **observability** alerts if step 2 stops arriving.
+
+When the number looks wrong, this is also your debugging order: start at the consumer and walk backwards until the definitions and the data stop agreeing.
+
+## Influencing this layer from an analytics seat
+
+You do not need to own the platform to shape this layer. Moves that tend to work for senior analysts and managers:
+
+- **Make metric ownership explicit.** A short registry of the ten metrics decisions depend on, each with a named owner, resolves most disputes.
+- **Review definitions like code.** A metric change is a pull request with an owner's approval, not a message in a chat.
+- **Put quality targets on decision-critical data.** Tie freshness and completeness goals to the decisions that depend on them, and measure incidents by what they delayed or got wrong.
+- **Ask for contracts early.** The events your experiments rely on should be specified before launch, not after the first broken readout.
+- **Use lineage before retiring anything.** A deprecation without a lineage check is how a quarterly report disappears.
+- **Prefer small standards that stick.** A one-page convention people follow beats a policy nobody reads.
+
+## Failure modes to recognise
+
+- **Governance theatre.** Rules that exist on paper, enforced by nothing, bypassed by everyone.
+- **Metric sprawl.** Many near-identical definitions with no owner. The symptom is "which revenue?".
+- **Gold sprawl.** Every team builds its own curated layer from raw data, and the layers stop meaning anything.
+- **Mesh-washing.** A reorg and a new vocabulary, with no platform or standards to support it.
+- **The dumping-ground semantic layer.** Every metric ever requested, none retired, none documented.
+- **The unloved catalog.** Full of stale descriptions that look authoritative.
+
+## What to do on Monday
+
+1. Find out what your company calls its layers, and which one you query most.
+2. Pick your three most important metrics and find who owns each definition.
+3. Open one lineage graph for a table you rely on and read it end to end.
+4. Learn how to request access, how long it takes, and which columns are tagged as personal.
+5. Write one metric definition using the checklist above, and have its owner review it.
+6. Ask what contract exists for the event your next experiment depends on.
+7. Resist building a private version of any of this. Improve the shared one.
+
+## The takeaway
+
+The platform stores and moves data; this layer decides what it means and who may use it. Most of it is decisions about definitions and people, enforced by tools. Know where each idea lives, own the parts that sit on the analytics side, and be a precise, patient customer of the rest.

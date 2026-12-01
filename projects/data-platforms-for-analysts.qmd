@@ -1,0 +1,170 @@
+---
+title: "Data platforms: what an analyst actually needs to know"
+subtitle: "A field guide to the layer under your work — and where your job stops."
+date: 2026-12-01
+image: ../images/dp-hero.svg
+categories: [data-platforms, analytics-engineering]
+description: "How data reaches the warehouse, who owns what, where an analyst or data scientist's work starts, and how to know enough without becoming a platform tourist."
+---
+
+![](../images/dp-hero.svg){fig-align="center" width=70%}
+
+If you work in analytics, data science or decision science, you spend your days on top of a platform you did not build and mostly should not touch. This is a map of that platform: how it is usually organized, how data gets into your warehouse, where your world begins, and how much of the rest you actually need to understand.
+
+The short version: **learn the shape of the whole thing, own the layer where your work lives, and be a good customer of everything below it.**
+
+## The ground you stand on is a given
+
+Your company's data platform — the cloud accounts, the ingestion tooling, the warehouse or lakehouse (a warehouse-style SQL layer on top of files in cheap object storage), the orchestration, the access rules — is a given. Someone else designed it, runs it, pays for it and is on call for it.
+
+At most, you will write a script yourself or build a prototype once in a while. That is fine and healthy. Rebuilding or bypassing the platform is not, and most of this article is about telling those two apart.
+
+## How companies are usually organized
+
+Names and boundaries vary, but most mid-size and large companies end up with some version of the stack below. Data flows up; questions and requirements flow down.
+
+![](../images/dp-org.svg){fig-align="center"}
+
+- **Software engineering** builds the products and services that emit the data: application databases, event streams, third-party tools.
+- **Data platform / data engineering** owns the plumbing: ingestion, orchestration, the warehouse or lakehouse itself, access control and reliability.
+- **Analytics engineering** turns raw tables into clean, documented models and shared metric definitions, usually in dbt or an equivalent. It sits on the *analytics* side of the line, not the platform side: sometimes a dedicated team, often analysts who picked up software habits, and in small companies simply you.
+- **Analysts, data scientists and decision scientists** — you — use those models to answer questions, run experiments, build forecasts and models, and tell the story.
+- **Alongside everyone:** cloud infrastructure / SRE / FinOps, security and governance, and sometimes an ML or experimentation platform team.
+
+The line that matters runs between the **platform side** (software engineering, data platform and engineering) and the **analytics side** (analytics engineering and you). Everything below the line is infrastructure you depend on; everything above it is meaning, and meaning needs people who know the business.
+
+Small companies collapse this into one or two people who do all of it. Very large ones split it further and push parts of it into domain teams. The point is not the exact org chart; it is knowing which box a given problem belongs to.
+
+## Platforms and ingestion are done before you arrive
+
+Everything up to "the data is in the warehouse, in a raw but queryable form" is platform and data engineering territory. Connectors, CDC pipelines, event collection, schedulers, retries, schema handling, storage layout and warehouse administration all sit there.
+
+You consume the result. When something is wrong in that layer — a table is late, a column vanished, numbers dropped to zero overnight — your job is to detect it, describe it precisely, and route it to the right team, not to patch it in your own query.
+
+## How data actually gets into the warehouse
+
+Three patterns cover most of what you will hear about.
+
+![](../images/dp-flow.svg){fig-align="center"}
+
+**ETL (extract, transform, load).** Data is cleaned and reshaped *before* it lands in the destination. This is the older pattern, from an era of expensive warehouses and on-premise systems, and you still meet it in legacy environments and some regulated ones.
+
+**ELT (extract, load, transform).** Raw data is loaded first and transformed *inside* the warehouse or lakehouse. Because modern platforms separate cheap storage from elastic compute, this is the default today. It is also why transformation tools like dbt exist: the "T" moved into SQL, next to the data, where analysts can read and review it. Operational databases usually feed it through *change data capture* (CDC), which replicates inserts, updates and deletes from the database's change log.
+
+**Streaming.** Events flow continuously through a log such as Kafka (or a cloud equivalent) and are processed with something like Flink or Spark Structured Streaming. It exists for use cases where minutes matter: fraud detection, real-time bidding, personalization, operational alerts. Most analytics does not need it, and plenty of "real-time" dashboards are really micro-batches every few minutes.
+
+In practice, a day-to-day analyst question about any dataset is: how fresh is it, what is its grain, and how does a late or corrected record show up?
+
+## Analytics engineering: the layer that belongs on your side
+
+Between "the data landed" and "the analysis" sits a layer that has earned its own job title. Analytics engineering turns raw, source-shaped tables into clean, tested, documented models: staging models that tidy each source, intermediate models that join and apply business rules, and marts that are ready for analysis.
+
+The tooling is usually dbt, or something like SQLMesh, Dataform or plain SQL/Spark jobs in a lakehouse. What they share is the practice: SQL (sometimes Python) in version control, with tests, documentation and review by pull request.
+
+It is **not** platform work. Platform engineers worry about whether data arrives and whether the system stays up. Analytics engineers worry about what the data *means*: what counts as an active customer, how refunds are netted, which timestamp is the real one. That is business logic, and it is exactly where an analyst's judgment pays off.
+
+How it is staffed varies a lot. It can be a separate team, analysts and data scientists who adopted software habits (that is where the job title came from), data engineers who absorbed it, or domain teams that own their own models. A sound stance is: leave ingestion and infrastructure to the platform, but own or co-own the modeling layer. When nobody owns it, you get the same metric computed four ways in four dashboards.
+
+## Cloud and FinOps: only what matters to you
+
+You do not need to be a cloud engineer. You need a small, accurate vocabulary and a feel for where the money goes.
+
+- **Storage and compute are separate.** Data sits in object storage (S3, GCS, Azure storage); compute is rented on top of it. That is why you can have many warehouses or clusters over the same data, and why leaving one running costs money.
+- **Access is deliberate.** Roles, permissions and network rules (IAM, private networking, VPNs) are the reason you cannot see a table or reach a service. The fix is an access request, not a workaround.
+- **Everything you run has a price.** Snowflake charges for warehouse time (credits), BigQuery on-demand charges mostly by data scanned, and Databricks charges platform units on top of the underlying cloud compute. The common thread: careless queries and idle compute are the two ways analysts spend real money.
+- **FinOps** is the practice of making that spend visible and attributed to teams (tags, budgets, showback). Expect to be asked why a query or job was expensive, and to be able to answer.
+
+Habits that make you a cheap, trusted user: filter on partition or clustering columns, select only the columns you need, sample while developing, avoid accidental cross joins, and shut down notebooks and clusters you are not using.
+
+## Where your world starts
+
+A useful rule of thumb: your life starts where the data is already in the warehouse and you can write SQL or Python against it. In many companies, that boundary sits roughly at the transformation layer — dbt or Spark SQL — on top of Snowflake, BigQuery or Databricks. Analytics engineering is deliberately on your side of that line: it is the part of the stack closest to the business, and the part you should be least willing to hand over entirely.
+
+Is that true? Mostly yes, with caveats. Here is how it typically breaks down, and your company may differ.
+
+| Tool or area | How much you touch it |
+|---|---|
+| SQL, on the warehouse or lakehouse | Daily. This is your main language. |
+| Python (notebooks, pandas/polars, plotting, modeling) | Daily to weekly. |
+| Warehouse / lakehouse UI (Snowflake, Databricks, BigQuery) | Daily, as a user — not as an administrator. |
+| dbt models and metric definitions | Often. This is the analytics-engineering layer: you read it, contribute by pull request, and in many companies own part of it. |
+| Git and pull requests | Weekly. A prerequisite for contributing anywhere. |
+| Spark | If you are on Databricks, yes — PySpark or Spark SQL. Tuning clusters stays with the platform team. |
+| Orchestration (Airflow, platform job schedulers, even cron) | Sometimes. You may write a DAG or schedule a notebook, usually from a template. |
+| APIs | Occasionally, as a consumer — pulling from a vendor API for a one-off analysis or prototype. |
+| Docker | Occasionally, to make a model or script reproducible or deployable. |
+| Streaming (Kafka, Flink) | Rarely. At most you read a topic or help design an event schema. |
+| Cloud console, Terraform, Kubernetes, networking | Not yours. |
+
+If your answer to "do I need to know Flink?" is yes, it is usually because your job description is really a data or ML engineering role, and that is a legitimate career, just a different one.
+
+## Why you should not build a shadow platform
+
+Every analyst and data scientist has felt the pull: the ingestion is slow, the ticket queue is long, and you could stand up your own pipeline in a weekend. Resist it, for reasons that are mostly about the second month, not the first weekend.
+
+- **Two numbers for the same thing.** Your private pipeline will drift from the shared definition, and now the company has two revenues.
+- **No one else can operate it.** It has no on-call, no tests, no documentation, and one owner who might change teams.
+- **Security and cost are invisible.** Copied personal data and always-on compute are exactly what governance and FinOps exist to prevent.
+- **It eats your best asset.** The scarcest thing you have is your time to think about the business problem. Maintaining infrastructure is a poor trade.
+
+Good organizational practice looks like this:
+
+- One shared source of truth for core tables and metrics, with owners.
+- A **sandbox** you can write to freely, clearly separated from production.
+- A clear path from prototype to production: you build it in a notebook or sandbox, then hand it over or contribute it through a pull request into the production path.
+- Requests to the platform team that read like good product requirements: the use case, the data, the freshness you need, the impact if it is missing.
+
+A reasonable test: a prototype is fine if it is time-boxed, labelled, and has no production consumers. The moment someone depends on it in a weekly meeting, it is production and belongs on the real platform.
+
+## What you will probably never touch
+
+Even in cross-functional, platform-adjacent roles, a lot of the stack stays outside your remit: provisioning and infrastructure as code, Kubernetes, networking and identity design, CI/CD runners, cluster and broker operations, connector maintenance, security policy, and cost governance settings.
+
+A handy ladder for the *maximum* you will usually touch, from lowest to highest involvement:
+
+1. Read and query data.
+2. Build analyses and models in your own sandbox.
+3. Propose or contribute a transformation model through a pull request.
+4. Schedule a job using the platform's templates.
+5. Co-design a data contract or event schema with the producing team.
+
+Anything above that is usually a conversation with the platform team, not a task for you.
+
+## When your team is implementing a platform or a vendor tool
+
+Sooner or later you will be in the room when a company adopts an A/B testing tool, a customer data platform, a BI product or a feature store. The temptation is either to stay out entirely or to try to run the project. Neither is right. Your job is to represent the data and the decisions.
+
+Where you add the most value:
+
+- **Requirements.** Which metrics, which unit of randomization or analysis, which guardrails, what latency, which segments.
+- **Data contracts.** Exact event and assignment definitions, timestamps, identity resolution, and how exposure is logged.
+- **Validation.** Reconcile the tool's numbers against the warehouse, run A/A tests, check sample-ratio mismatch, and stress the edge cases.
+- **Methodology review.** Is the statistical engine doing what it claims: variance reduction, sequential testing, multiple comparisons, novelty effects?
+- **Vendor questions.** Can raw assignment and exposure data be exported to our warehouse? Can we reproduce the headline numbers independently? What happens to history if we leave?
+
+Where you step back: hosting, SSO and security review, contract negotiation, rollout engineering. Give input on the technical criteria, then let the owners own it.
+
+## What to really know without becoming a MOOC jockey
+
+You do not need a certification in every logo on the architecture diagram. You need a small set of things deep, and a larger set shallow and on demand.
+
+Go deep on:
+
+- SQL: window functions, CTEs, joins and grain, and how to read a query plan.
+- One modeling idea well: grain, keys, dimensions versus facts, slowly changing attributes.
+- Data quality instincts: freshness, completeness, uniqueness, and "does this number reconcile with that one?".
+- Git and a pull-request workflow.
+- Cost awareness: what makes a query or job expensive.
+
+Stay literate, not expert, in:
+
+- The flow in the diagram above, and where each tool in your company sits on it.
+- How to read a DAG and a lineage graph.
+- Governance, data mesh, semantic layers and the medallion pattern: what they are and where they live, covered in the companion article [The meaning layer of a data platform](data-meaning-layer.qmd).
+- Enough cloud vocabulary to talk to platform and security people.
+
+A good rule: learn the next layer down only when a concrete project pulls you into it, time-box it, and write down what you learned. If you cannot name the project that needs it, it is a hobby — a perfectly good one, but not part of your job.
+
+## The takeaway
+
+Your leverage is not in owning more of the platform; it is in understanding it well enough to ask for the right thing, to trust or distrust a number quickly, and to turn the data you are given into decisions. Build prototypes, not parallel worlds, and be the colleague the platform team is glad to hear from.

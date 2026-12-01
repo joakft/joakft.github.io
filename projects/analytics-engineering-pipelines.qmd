@@ -1,0 +1,280 @@
+---
+title: "Analytics engineering: pipelines, marts and metrics"
+subtitle: "Snowflake or Databricks, dbt or Spark, cron or Dagster: how the pieces fit, and how stable metrics, ad-hoc questions and A/B tests live on top."
+date: 2026-12-01
+image: ../images/ae-hero.svg
+categories: [analytics-engineering, dbt, orchestration, metrics]
+description: "A working map of the analytics engineering stack: warehouses and lakehouses, transformation and orchestration tools, data marts, and how business, product, model and experiment metrics are built, kept stable and handled ad hoc."
+---
+
+![](../images/ae-hero.svg){fig-align="center" width=70%}
+
+Analytics engineering is the work of turning raw tables into data people can trust and reuse: clean models, documented marts and metrics that mean the same thing everywhere. It sits between the platform that moves data and the analysts and scientists who use it, which is why it overlaps with both. The [platform map](data-platforms-for-analysts.qmd) shows where it sits, and the [meaning layer](data-meaning-layer.qmd) explains the ideas behind it. This article is the practical view from inside the job.
+
+The short version: **pick boring tools, model data around grain and ownership, treat metrics as code with tiers, and promote ad-hoc work into production deliberately instead of by accident.**
+
+## The stack in six layers
+
+![](../images/ae-stack.svg){fig-align="center"}
+
+The tools change often; the layers do not. Ingestion and storage are mostly the platform's. Transformation, orchestration and quality are the analytics engineering core, and consumption is shared with the analysts who use it.
+
+| Layer | Question it answers | Usually owned by |
+|---|---|---|
+| Ingestion | How does data arrive? | Data engineering |
+| Storage and compute | Where does it live and run? | Platform |
+| Transformation | How does raw become useful? | Analytics engineering |
+| Orchestration | What runs, in what order, when? | Analytics engineering, with the platform |
+| Quality and delivery | How do we know it is right and ship changes safely? | Analytics engineering |
+| Consumption | Who reads it and how? | Analysts, scientists, stakeholders |
+
+## Snowflake, Databricks and the others
+
+The warehouse or lakehouse is usually chosen before you arrive, but it shapes your daily work, so it helps to know the differences. They are converging: both run SQL and Python, both offer governance catalogs and ML tooling, and each keeps adding what the other is known for. The origins still show.
+
+| | Snowflake | Databricks |
+|---|---|---|
+| Heritage | Cloud data warehouse | Spark, then a lakehouse |
+| Center of gravity | SQL and tables | Notebooks, Spark and files in object storage |
+| Compute | Virtual warehouses, sized and billed by time | Clusters and SQL warehouses, billed in platform units plus cloud compute |
+| Table format | Managed tables, with support for open formats such as Iceberg | Delta Lake, with open-format interoperability |
+| Strengths | Simple operations, strong SQL experience, easy sharing | Large-scale and unstructured data, data science, streaming and ML in one place |
+| Watch for | Cost from idle or oversized warehouses; Python is secondary to SQL | Cluster configuration and cost; more moving parts for a pure-SQL team |
+| Typical fit | Analytics-heavy teams with SQL-first users | Engineering- and ML-heavy teams, or large raw data |
+
+Others you will meet: **BigQuery** (serverless, billed largely by data scanned or reserved capacity), **Redshift** (AWS warehouse), and **DuckDB** (an in-process analytical database, excellent for local development and small data). If you do not get to choose, learn the cost model and the idioms of the one you have rather than comparing.
+
+## Transformation: dbt, Spark and friends
+
+**dbt** compiles SQL and Jinja templates into a dependency graph and runs it inside your warehouse. It is the "T" of ELT, with software practices attached: version control, tests, documentation, lineage and environments. It works on Snowflake, Databricks, BigQuery and others.
+
+**Spark** (usually through PySpark or Spark SQL) is a distributed compute engine. It shines on very large data, unstructured data, complex Python logic and streaming. It is also more to operate: cluster sizing, shuffles, skewed keys, small files.
+
+| Tool | Best for | Trade-off |
+|---|---|---|
+| dbt | Tabular, SQL-expressible analytics transformations | Not a scheduler; SQL-centric |
+| SQLMesh, Dataform | dbt-like alternatives with their own strengths | Smaller ecosystems |
+| Spark / PySpark | Large scale, Python logic, unstructured data, streaming | Operational complexity |
+| Platform-native pipelines | Snowflake dynamic tables and tasks; Databricks declarative pipelines (formerly Delta Live Tables) | Tied to one platform |
+
+A common arrangement is both: Spark jobs for heavy lifting and ingestion-adjacent processing, dbt for the modeling layer where analysts contribute.
+
+**A dbt project in miniature.** Staging models tidy one source each, marts answer questions:
+
+```sql
+-- models/staging/stg_orders.sql
+select
+  id            as order_id,
+  customer_id,
+  market,
+  cast(created_at as timestamp) as ordered_at,
+  amount_cents / 100.0          as amount
+from {{ source('shop', 'orders') }}
+where not _is_deleted
+```
+
+```sql
+-- models/marts/fct_orders_daily.sql
+{{ config(materialized='incremental', unique_key=['order_date', 'market']) }}
+
+select
+  date_trunc('day', ordered_at) as order_date,
+  market,
+  count(*)    as orders,
+  sum(amount) as gross_revenue
+from {{ ref('stg_orders') }}
+{% if is_incremental() %}
+  -- reprocess recent days to catch late-arriving rows
+  where ordered_at >= (select max(order_date) - 3 from {{ this }})
+{% endif %}
+group by 1, 2
+```
+
+```yaml
+# models/marts/fct_orders_daily.yml
+models:
+  - name: fct_orders_daily
+    description: One row per day and market. Owned by commerce analytics.
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: market
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['FR', 'BR', 'UK']
+```
+
+Older dbt versions call `data_tests` simply `tests`. The incremental model reprocesses the last few days, which is a cheap defence against late data.
+
+## Orchestration: cron to Dagster
+
+Orchestration decides what runs, in what order, with what retries, and who is told when it fails.
+
+| Option | Model | Strengths | Limits |
+|---|---|---|---|
+| cron | Time-based, one command | Trivial, everywhere | No dependencies, retries or visibility; failures are silent |
+| Airflow | Scheduled DAGs of tasks | Mature, huge ecosystem, managed offerings | Heavier to run; task-centric rather than data-centric |
+| Dagster | Assets and their dependencies | Data-aware, good dbt integration, strong local development | Newer, a different mental model |
+| Prefect | Python flows | Pythonic, light to start | Smaller ecosystem |
+| Platform schedulers | Databricks Jobs, Snowflake Tasks, dbt's own job runner | Already there, no extra system | Tied to one platform; cross-system dependencies are awkward |
+
+Two ways to trigger work matter more than the tool: **time-based** ("every day at 6") and **dependency or asset-based** ("when upstream data is fresh"). Asset-based is closer to what you actually mean, and it removes the guess-the-delay schedules that cause silent staleness.
+
+Start with the simplest scheduler that gives you dependency order, retries, backfills and alerts. If a job is a single script and nobody depends on it, cron is fine. The day a second job needs the first one's output, it is time for an orchestrator.
+
+## Modeling and marts
+
+**Grain first.** Every table should state what one row is. Most bugs in analytics are a join that silently changed the grain.
+
+**Layers.** Staging (one source, light cleaning) feeds intermediate models (joins and business rules), which feed marts. This is the same idea as bronze, silver and gold, with dbt names.
+
+**Facts and dimensions.** A *fact* table records events or measurements at a grain (orders, sessions); *dimension* tables describe the things involved (customers, products, markets). A **star schema** joins one fact to its dimensions. Many teams also publish **wide tables** (one denormalized table per subject) because BI tools and analysts like them. **Conformed dimensions**, shared across marts, are what make cross-domain analysis possible.
+
+**Data marts.** A mart is a set of models prepared for one area and its questions: finance, marketing, product, risk. Keep them thin and owned. Business logic belongs in the model, once, not in dashboards.
+
+**Materializations.**
+
+| Type | Stored? | Use when |
+|---|---|---|
+| View | No | Cheap, small, always current |
+| Table | Yes, rebuilt each run | Moderate size, simple |
+| Incremental | Yes, updated in slices | Large, append-mostly data |
+| Snapshot | Yes, with history | Tracking changes to a slowly changing attribute (SCD type 2) |
+| Ephemeral | No, inlined | Reusable fragments |
+
+**Reliability habits.** Make models idempotent, so a rerun gives the same result. Keep backfills deliberate and documented. Partition or cluster large tables by the columns queries filter on.
+
+**Testing.** Start with the cheap tests that catch most problems: unique and not-null keys, accepted values, relationships between tables, and row-count or freshness checks. Add custom tests for business rules, such as "refunds never exceed revenue".
+
+**Delivery.** Work in per-developer schemas, review changes by pull request, and run CI on only the models a change affects. Promote through development, staging and production environments. A broken dashboard should trace to a reviewed commit.
+
+## Metrics: stable, team and ad hoc
+
+Not all metrics deserve the same rigor. Three tiers keep effort proportional and avoid both chaos and bureaucracy.
+
+| Tier | Examples | Defined in | Change process | Expectation |
+|---|---|---|---|---|
+| Certified (stable) | Revenue, active users, conversion, churn | Reviewed code in the shared project or semantic layer | Pull request with the owner's approval; changes announced | Tested, documented, on an SLA |
+| Team metrics | A product team's funnel steps, a campaign's cost per lead | The team's own models | Team review | Documented, owned, lighter SLAs |
+| Ad hoc | A one-off investigation | A notebook or a sandbox query | None | Disposable, never used for recurring decisions |
+
+**Stable metrics** change rarely and on purpose. When a definition must change, version it (`net_revenue_v2`), announce it, backfill with care and decide how to treat history. A restated number should come with an explanation, not a surprise.
+
+**Ad-hoc work** is healthy and should be easy: a sandbox schema, notebooks, cost limits. The danger is the ad-hoc query that quietly becomes the thing someone refreshes every Monday. Make promotion a path, not an accident:
+
+1. Explore in a notebook or sandbox.
+2. If it recurs, turn it into a model in a development schema.
+3. Review it, add tests and an owner.
+4. Promote it to team or certified tier.
+
+Usage and lineage statistics help spot tables that have become load-bearing without anyone deciding so.
+
+## Four families of metrics
+
+| Family | Examples | Typical grain | Common pitfall |
+|---|---|---|---|
+| Business | Revenue, margin, retention | Day, market, customer | Different teams, different definitions |
+| Product and growth | Activation, funnel conversion, engagement | User-day, session | Event definitions drifting with the product |
+| Model (DS and ML) | Precision, recall, calibration, drift, latency | Model version, period | Evaluating on immature labels or the wrong population |
+| Experiment | Treatment effect on conversion, revenue per user | Randomization unit | Analysis unit differs from the unit that was randomized |
+
+Where possible, experiment and model metrics should reuse the same definitions as business metrics, so a launch decision and a finance report agree.
+
+## A/B tests in the warehouse
+
+Experiment analysis is a good test of an analytics stack, because it needs correct joins over time. A warehouse-native setup looks like this:
+
+![](../images/ae-experiments.svg){fig-align="center"}
+
+The core tables are:
+
+- **Assignments:** which unit (user, device, account) was put in which variant, and when.
+- **Exposures:** when a unit actually saw the change. Assignment is intent; exposure is treatment received.
+- **Events and metric tables:** outcomes per unit and day, built once and shared.
+
+The central query joins exposed units to outcomes over a window that starts at exposure. Aggregate per unit first, then per variant, so the analysis unit matches the randomization unit:
+
+```sql
+with exposed as (
+  select unit_id, variant, min(exposed_at) as first_exposed_at
+  from analytics.exp_exposures
+  where experiment_id = 'checkout_v2'
+  group by 1, 2
+),
+per_unit as (
+  select
+    e.variant,
+    e.unit_id,
+    coalesce(sum(m.orders), 0)  as orders,
+    coalesce(sum(m.revenue), 0) as revenue
+  from exposed e
+  left join analytics.user_metrics_daily m
+    on  m.unit_id = e.unit_id
+    and m.metric_date >= date(e.first_exposed_at)
+    -- 14-day window; date arithmetic varies by engine
+    and m.metric_date <  date(e.first_exposed_at) + interval '14 days'
+  group by 1, 2
+)
+select
+  variant,
+  count(*)     as units,
+  avg(orders)  as orders_per_unit,
+  avg(revenue) as revenue_per_unit
+from per_unit
+group by 1;
+```
+
+What makes this trustworthy is the checks around it:
+
+- **Sample ratio mismatch (SRM).** Compare observed variant counts with the planned split. A mismatch means assignment or logging is broken, and no result should be trusted until it is explained.
+- **One assignment per unit,** and exposure recorded before the outcomes it is credited with.
+- **Ratio metrics** (revenue per order, conversion per session) need a method that respects the unit of randomization, such as the delta method, not a naive average of ratios.
+- **Variance reduction** such as CUPED uses pre-experiment behavior, so the mart must keep enough history per unit.
+- **A late-data cutoff.** Freeze the analysis date so a late-arriving event cannot flip a conclusion after the fact.
+- **Frozen definitions.** A metric must not change mid-experiment. This is where versioned, certified metrics pay off.
+
+Warehouse-native experimentation tools (Eppo, Statsig's warehouse mode, GrowthBook and others) automate much of this on top of your tables, while hosted tools keep their own data. The decision to make is who owns the truth: if experiment results must reconcile with finance, keep the data and definitions in your warehouse.
+
+## Performance, cost and reliability
+
+- Filter on partition or clustering columns, and select only the columns you need.
+- Use incremental models for large, append-heavy tables, with a lookback for late data.
+- Right-size compute, shut down idle clusters, and monitor spend per team and per job.
+- Put freshness and row-count checks on the datasets that decisions depend on, and alert someone who can act.
+- Document ownership: every mart and every certified metric has a name next to it.
+
+## What an analytics engineer should know
+
+Go deep on:
+
+- SQL, including window functions, query plans and cost behavior.
+- Dimensional modeling: grain, keys, facts, dimensions, slowly changing attributes.
+- dbt or its equivalent, and a Git and pull-request workflow.
+- One orchestrator well, and the scheduler of your platform.
+- The cost model of your warehouse or lakehouse.
+- Testing and data quality habits.
+
+Stay literate in Spark and Python for data engineering, streaming concepts (see the [real-time ML article](realtime-ml-data.qmd)), experimentation statistics, and BI tooling. Learn the next layer when a project demands it.
+
+## Failure modes to recognise
+
+- **Fan-out joins.** A join silently multiplies rows and inflates a sum.
+- **Logic in dashboards.** The same metric implemented differently in five reports.
+- **Schedules by guesswork.** Jobs timed to "usually finished by 6" and silently stale when they are not.
+- **Everything incremental.** Complexity added where a plain table would be fine.
+- **Ad hoc turned production.** A notebook feeding a weekly executive deck.
+- **Tool tourism.** Rewriting the stack to follow trends instead of fixing grain, tests and ownership.
+
+## What to do on Monday
+
+1. Draw your stack in the six layers, naming the tool in each.
+2. Pick your most-used mart and write down its grain and owner.
+3. Check which tests exist on it, and add one for its key.
+4. Find out how your jobs are scheduled and what tells you when one fails.
+5. List your certified metrics and who owns each definition.
+6. For one experiment, verify that assignment, exposure and outcomes can be joined correctly.
+
+## The takeaway
+
+Tools matter less than structure. Decide the grain, model once, test what breaks, orchestrate with dependencies, tier your metrics and promote ad-hoc work on purpose. Do that, and the choice of Snowflake or Databricks, cron or Dagster becomes a detail rather than a risk.

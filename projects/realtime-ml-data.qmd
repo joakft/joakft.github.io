@@ -1,0 +1,237 @@
+---
+title: "Real-time ML data: features, serving and consistency"
+subtitle: "The analytics-engineering problem, redone for models that must answer in milliseconds."
+date: 2026-12-01
+image: ../images/rt-hero.svg
+categories: [machine-learning, feature-stores, streaming]
+description: "How features, feature stores, model serving and streaming transformations fit together, and how to keep batch training data and real-time serving consistent. An ML-engineering view of the analytics engineering problem."
+---
+
+![](../images/rt-hero.svg){fig-align="center" width=70%}
+
+An analytics pipeline is judged on whether a number is right tomorrow morning. A machine-learning system is judged on whether a prediction is right in the next hundred milliseconds, and also on whether that prediction could be reproduced on last month's data to train the next model. The ingredients are the same as in the rest of this series: definitions, layers, ownership, trust. What changes is that there are **two clocks and one definition**.
+
+This article is the machine-learning engineering view of the problem. It follows the [platform map](data-platforms-for-analysts.qmd), the [meaning layer](data-meaning-layer.qmd) and the [analytics engineering view](analytics-engineering-pipelines.qmd), and reuses their vocabulary.
+
+The short version: **most real-time ML failures are not model failures. They are the same feature computed two different ways, at two different times.**
+
+## What ML adds to the data problem
+
+A model creates three data demands that an ordinary analytics table does not:
+
+- **Training** needs large volumes of history, reconstructed as it looked *at the time* of each decision.
+- **Serving** needs a small amount of current data for one entity, fast.
+- **Feedback** needs a record of what the model saw and did, joined later to what actually happened.
+
+| | Batch (training, scoring) | Real time (serving) |
+|---|---|---|
+| Latency | Minutes to hours | Milliseconds to seconds |
+| Data per request | Millions of rows | A handful of keys |
+| Correctness | Point-in-time correct history | Fresh, available, consistent with training |
+| Typical failure | Leakage from future data | Missing, stale or differently computed features |
+| Typical tooling | Warehouse, Spark, dbt | Streams, key-value stores, APIs |
+
+## Two paths, one definition
+
+The architecture most teams converge on has two paths that share a registry of feature definitions.
+
+![](../images/rt-architecture.svg){fig-align="center"}
+
+The batch path computes features from warehouse history, stores them for training and, where needed, **materializes** the latest values into an online store. The real-time path processes events as they arrive, keeps those features fresh, and serves them to the model. Both paths log what was served and what happened next, and that log becomes training data.
+
+Everything else in this article is about keeping those two paths from drifting apart.
+
+## Features, precisely
+
+A **feature** is a value about an *entity* (a card, a user, a merchant) at a *point in time*, computed by a defined rule over a *window*. Each of those four words is a place where definitions go wrong. By freshness, features come in three kinds:
+
+| Kind | Computed | Example | Cost and complexity |
+|---|---|---|---|
+| Batch | On a schedule, from the warehouse | Average spend over 30 days | Low: it is analytics engineering |
+| Streaming | Continuously, as events arrive | Transactions in the last 10 minutes | High: state, ordering, late data |
+| Request-time (on demand) | Inside the request itself | This amount divided by the customer's average | Low latency cost, but logic runs in the serving path |
+
+Most useful systems mix all three. The skill is deciding which signals genuinely need to be fresh, which is covered below.
+
+## Feature stores and registries
+
+A feature store is less mysterious than it sounds. It is four pieces:
+
+- An **offline store**: your warehouse or lakehouse, holding feature history for training.
+- An **online store**: a low-latency key-value database (Redis, DynamoDB, Cassandra, Bigtable and similar) holding the latest values per entity.
+- A **registry**: the catalog of feature definitions, owners, versions and lineage.
+- A **serving and materialization layer** that moves values between them and answers lookups.
+
+Examples include Feast (open source), Tecton, Hopsworks, and the feature stores built into Databricks, Snowflake, SageMaker and Vertex AI.
+
+**How it relates to what you already know.** The registry is a catalog for features, with the same questions: who owns this, what does it mean, where does it come from, who depends on it. Lineage should run from raw data through features and models to decisions. Governance applies too: a feature built from personal data inherits its restrictions.
+
+**Do you need one?** Not at first. A table of precomputed features, a nightly job and a key-value cache can carry a single model a long way. A feature store earns its keep when several models share features, when training and serving have already diverged, or when more than one team computes the same signal.
+
+## Point-in-time correctness and skew
+
+Two problems account for most quiet failures.
+
+**Leakage.** A training example for a decision made on 1 March must only use information available on 1 March. A join that picks up the customer's *current* 30-day average gives the model a view of the future, and offline metrics look wonderful until production.
+
+**Training-serving skew.** The feature the model trained on and the feature it receives in production differ, because of different code, different data sources, different time zones or different null handling.
+
+The remedy for leakage is a point-in-time (as-of) join: for each labeled event, take the latest feature value that was valid at or before its timestamp.
+
+```sql
+-- training set: features as they were known when each decision was made
+select l.transaction_id, l.label, f.txn_count_30d, f.avg_amount_30d
+from labels l
+join feature_history f
+  on f.card_id = l.card_id
+ and f.valid_from <= l.event_ts
+qualify row_number() over (
+  partition by l.transaction_id
+  order by f.valid_from desc
+) = 1;
+```
+
+Some engines (Snowflake and DuckDB, for example) offer a native `ASOF JOIN`; the idea is the same. Feature stores package this as "get historical features".
+
+## Real-time transformation
+
+Streaming turns events into fresh features. A typical path is application events into a log (Kafka or a cloud equivalent), through a processor (Flink, Spark Structured Streaming, Kafka Streams), into an online store.
+
+The concepts that matter most, and how they show up as symptoms:
+
+| Concept | What it means | Symptom when ignored |
+|---|---|---|
+| Event time vs processing time | When it happened vs when you saw it | Counts shift when traffic is delayed |
+| Windows | Tumbling, sliding or session grouping of events | A "last 10 minutes" feature that is really "since the last tick" |
+| Watermarks and late data | How long to wait for stragglers | Features that change after being served |
+| State | What the processor remembers between events | Slow restarts, memory blowups |
+| Delivery semantics | At-least-once vs exactly-once | Double-counted events unless writes are idempotent |
+| Replay | Reprocessing history from the log | Backfills that disagree with live values |
+
+Aim for processing that is idempotent and keyed: replaying the same events must produce the same state, and one entity's events must be handled in order.
+
+## Model serving and data fetching
+
+**Modes of serving.**
+
+| Mode | How it works | Use when |
+|---|---|---|
+| Batch scoring | A job scores a table on a schedule | Daily churn lists, recommendations refreshed overnight |
+| Online (real time) | An API scores one request | Fraud, ranking, pricing at the moment of decision |
+| Streaming inference | Scores events inside the stream | Continuous monitoring, alerting |
+| Edge or embedded | The model ships with the application | No network round trip allowed |
+
+Online serving runs on platforms such as SageMaker, Vertex AI, Databricks Model Serving, KServe, BentoML or Triton, with a model registry (MLflow is common) tracking versions.
+
+**The latency budget.** A real-time decision has a total budget, say 100 ms, split among network, feature fetching, the model and post-processing. Feature fetching is often the largest controllable piece, so design it deliberately:
+
+- Prefer a single batched key lookup over many sequential ones.
+- Precompute what you can; compute at request time only what must use request data.
+- Set timeouts, and decide what the model does when a feature is missing: a sensible default plus a "was missing" indicator is usually better than failing the request.
+- Watch the 99th percentile, not the average. Fraud and payments are judged on the tail.
+
+**Rolling out models.** Shadow a new model beside the old one, then canary it, then experiment on it. Model A/B tests are ordinary experiments with extra care about logging which version made each decision.
+
+## A fraud pipeline, end to end
+
+Fraud is the clearest case because it needs both fresh signals and long memory.
+
+![](../images/rt-fraud.svg){fig-align="center"}
+
+1. A card payment arrives at the gateway with request data: amount, merchant, device.
+2. The API fetches features from the online store: **profile** features computed in batch (30-day average spend) and **velocity** features computed by the stream (transactions in the last 10 minutes).
+3. Request-time features are derived in place, for example this amount against the customer's average.
+4. Rules and a model score the transaction, with a pinned model version.
+5. The system approves, sends to review or declines, all inside the budget.
+6. Everything is logged: the exact feature values served, the score, the decision and the model version.
+7. Labels arrive late. Chargebacks and analyst reviews take days or weeks to confirm what was fraud.
+8. Retraining joins labels back to the *logged* features and evaluates on a held-out later period.
+
+Two details trip teams up. Labels are delayed and incomplete, so recent data has fewer confirmed frauds and looks safer than it is; use a maturation window before treating a period as final. And the model's own decisions change the data it sees later: transactions it declined never produce a chargeback label.
+
+## Batch and real-time consistency
+
+This is the central problem. Four approaches, each with a cost:
+
+| Approach | How it works | Strength | Risk |
+|---|---|---|---|
+| Dual implementation | SQL for batch, streaming code for real time | Each path uses native tools | Two implementations drift; skew by design |
+| Single definition, two executions | One feature definition compiled to batch and streaming | Consistent logic | Constrains what you can express |
+| Streaming first (kappa) | The stream is the source; backfill by replaying the log | One code path | Replay is hard at scale; needs long retention |
+| Log and wait | Record the exact features served; train on the logs | Training matches serving exactly | Slow to accumulate; new features have no history |
+
+Many teams use the last approach for ground truth and one of the others to bootstrap new features. Whichever you choose, add tests:
+
+- **Parity checks.** For a sample of entities and timestamps, compare the online value with the offline value recomputed for the same moment, and alert when they diverge beyond a tolerance.
+- **Freshness checks.** Compare the age of served values against the promised freshness.
+- **Null and default rates.** A sudden rise in served defaults means a feature stopped arriving.
+
+The older "lambda architecture" (separate batch and speed layers merged at query time) is the dual-implementation pattern with a name. Its lasting lesson is the cost of maintaining two code paths.
+
+## Feedback, labels and monitoring
+
+A model in production needs monitoring at several levels:
+
+| What to watch | Example signal | Catches |
+|---|---|---|
+| Data quality | Missing rate, range checks, staleness per feature | Broken pipelines before the model suffers |
+| Data drift | Distribution of inputs against training | The world changing |
+| Prediction drift | Distribution of scores | Silent upstream changes |
+| Performance | Precision, recall, calibration, once labels mature | Real quality, delayed |
+| Service health | Latency percentiles, error and timeout rates | The serving path itself |
+
+Drift alerts are hints, not verdicts: inputs can move without harming the model, and performance can degrade with no visible drift. Tie monitoring to decisions, and keep lineage so an alert can be traced to a feature, then to its source.
+
+## How fresh is fresh enough?
+
+Freshness is the main cost lever. Each step down this ladder is more expensive and more fragile:
+
+1. Daily batch
+2. Hourly or micro-batch
+3. Streaming, minutes
+4. Streaming, seconds
+5. Computed at request time
+
+The practical question is: **what changes if this feature is ten minutes older?** You can often measure it. Replay a historical period with the feature artificially delayed and compare model performance. If the loss is small, you have saved a streaming pipeline. If it is large, you have the business case to build one.
+
+## The analytics engineer's view, extended
+
+Much carries over unchanged: grain, definitions, tests, lineage, ownership and documentation. What is new:
+
+- **Latency becomes a contract.** Serving has an SLO, not just a schedule.
+- **State and ordering matter.** Streaming computations remember and depend on event order.
+- **Everything needs a version.** Features, models and the pairing between them.
+- **There are two stores.** Offline for truth and history, online for speed, kept consistent.
+- **Decisions create data.** What the model chose shapes what you can learn next.
+
+Responsibilities usually divide like this, though every company draws the lines differently:
+
+| Role | Typically owns |
+|---|---|
+| Data engineering | Ingestion, streams, the platform and stores |
+| ML platform | Feature store, model serving and registry tooling |
+| ML engineer | Feature pipelines, serving integration, monitoring |
+| Analytics engineer | Batch features as tested, documented models; shared definitions |
+| Data scientist or analyst | Feature ideas, evaluation, experiments, labels |
+
+## Failure modes to recognise
+
+- **Feature skew.** Same name, different logic in training and serving.
+- **Leakage hidden in a join.** Offline results far better than production.
+- **The stale default.** A feature silently falls back to a default and nobody notices.
+- **Streaming for its own sake.** A real-time pipeline for a signal that daily batch would serve equally well.
+- **No feature logging.** Impossible to debug a decision or reproduce its inputs.
+- **Label blindness.** Evaluating on a period whose labels have not matured.
+
+## What to do on Monday
+
+1. List the features your most important model uses, with the source and freshness of each.
+2. Find out whether training and serving compute each one from the same definition.
+3. Check that served feature values are logged alongside every decision.
+4. Run one parity check: pick an entity and a timestamp, and compare online and offline values.
+5. For your most expensive streaming feature, measure the cost of making it an hour older.
+6. Write down the latency budget and where it goes.
+
+## The takeaway
+
+Real-time ML is the analytics engineering problem with a stopwatch and a feedback loop. Keep one definition per feature, make both clocks agree, log what you served, and spend freshness only where it buys decisions.

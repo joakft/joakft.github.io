@@ -72,3 +72,28 @@ to share:
   to the full PDF/paper at the end if there is one.
 - The original note stays untouched wherever it lives; only the public
   distillation lives in this repo.
+
+## Drafting and reviewing in bulk
+
+New articles start as drafts in `drafts/<slug>/article.qmd`. The `drafts/`
+folder is git-ignored and excluded from `quarto render`, so nothing in it is
+ever published until it is moved into `projects/` or `posts/`.
+
+**Review in a Claude artifact (primary).** Claude publishes the draft as a
+private claude.ai artifact whose database holds one record per block
+(`tools/artifact_sync.py build` + `seed`). You tick **delete**, edit text in
+place, add **notes for Claude** or **+ paragraph below**, then press **Send to
+Claude**. Claude reads the records back and runs:
+
+```bash
+python3 tools/artifact_sync.py apply drafts/<slug>/article.qmd <downloaded-records-dir>
+```
+
+which applies deletions, edits and insertions (keeping `article.qmd.bak`) and
+prints the notes for Claude to act on. The next round is loaded as `r2`, `r3`…
+into the same artifact. To publish: move the final file to
+`projects/<slug>.qmd`, run `quarto preview`, then `quarto publish gh-pages`.
+
+**Offline fallback.** `python3 tools/review.py drafts/<slug>/article.qmd`
+builds a standalone `review.html` that exports JSON, applied with
+`python3 tools/apply_review.py drafts/<slug>/article.qmd review.json`.

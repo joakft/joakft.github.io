@@ -1,0 +1,378 @@
+<title>Article Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  /* Layout: sticky control bar over a single column of editable blocks, each with a delete gutter on the left. */
+  :root {
+    --bg: #f4f5f8;
+    --surface: #fbfbfd;
+    --field: #ffffff;
+    --code: #eceef3;
+    --line: #e2e5eb;
+    --line2: #cdd2dc;
+    --fg: #2b2f3a;
+    --body: #474c59;
+    --muted: #6d7586;
+    --accent: #3a6fe0;
+    --accent-ink: #ffffff;
+    --del: #c23b34;
+    --del-bg: #fdf0ee;
+    --note: #96620a;
+    --note-bg: #fffaf0;
+    --add: #2f7a31;
+    --add-bg: #f5fbf5;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: Inter, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14161b; --surface: #1a1d24; --field: #11131a; --code: #20242d;
+      --line: #272b34; --line2: #353a46; --fg: #e7e9ee; --body: #b4b9c5; --muted: #8b93a4;
+      --accent: #6c97f5; --accent-ink: #0e1320;
+      --del: #f0827a; --del-bg: #2a1a1b; --note: #e0b04a; --note-bg: #2a2417; --add: #6fbf71; --add-bg: #172319;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14161b; --surface: #1a1d24; --field: #11131a; --code: #20242d;
+    --line: #272b34; --line2: #353a46; --fg: #e7e9ee; --body: #b4b9c5; --muted: #8b93a4;
+    --accent: #6c97f5; --accent-ink: #0e1320;
+    --del: #f0827a; --del-bg: #2a1a1b; --note: #e0b04a; --note-bg: #2a2417; --add: #6fbf71; --add-bg: #172319;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--body);
+    font: 15px/1.5 var(--sans);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    background: var(--bg); z-index: 10;
+  }
+  header {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  }
+  .bar { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .titleblock { flex: 1 1 280px; min-width: 0; }
+  h1 { margin: 0; font: 600 15px/1.3 var(--mono); color: var(--fg); overflow-wrap: anywhere; text-wrap: balance; }
+  .sub { font: 12px var(--mono); color: var(--muted); margin-top: 2px; }
+  .counts { font: 12px var(--mono); color: var(--muted); }
+  .counts b { color: var(--fg); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    font: 500 12px var(--mono); color: var(--fg); background: var(--surface);
+    border: 1px solid var(--line2); border-radius: 6px; padding: 6px 11px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.primary:hover:not(:disabled) { color: var(--accent-ink); filter: brightness(.94); }
+  button.quiet { border-color: transparent; background: transparent; color: var(--muted); padding: 3px 7px; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  label.chk { display: flex; gap: 6px; align-items: center; font: 12px var(--mono); color: var(--muted); cursor: pointer; }
+  .status { font: 12px var(--mono); color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .status.review .dot { background: var(--accent); }
+  .status.ready .dot { background: var(--add); }
+  .status.applied .dot { background: var(--note); }
+  main { max-width: 960px; margin: 0 auto; padding-block: 16px 96px; }
+  .hint { font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  .hint code { font-family: var(--mono); font-size: 12px; background: var(--code); padding: 1px 5px; border-radius: 4px; color: var(--fg); }
+  .empty { text-align: left; border: 1px dashed var(--line2); border-radius: 10px; padding: 28px 22px; color: var(--muted); }
+  .empty h2 { margin: 0 0 6px; font: 600 15px var(--mono); color: var(--fg); }
+  .block {
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px;
+    padding: 8px 8px; margin-bottom: 4px; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 8px;
+  }
+  .block:hover { background: var(--surface); border-color: var(--line); border-left-color: var(--line2); }
+  .block.edited { background: var(--surface); border-left-color: var(--accent); }
+  .block.noted { border-left-color: var(--note); }
+  .block.deleted { background: var(--del-bg); border-left-color: var(--del); }
+  .block.deleted textarea { text-decoration: line-through; opacity: .55; }
+  .only-changed .block:not(.edited):not(.noted):not(.deleted):not(.has-add) { display: none; }
+  .gutter { font: 11px var(--mono); color: var(--muted); padding-top: 6px; min-width: 0; }
+  .gutter .id { display: block; margin-top: 3px; opacity: .8; overflow-wrap: anywhere; }
+  textarea {
+    display: block; width: 100%; resize: none; overflow: hidden; background: var(--field); color: var(--fg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: 13px/1.55 var(--mono);
+  }
+  .kind-heading textarea { font-weight: 600; }
+  .kind-frontmatter textarea, .kind-code textarea, .kind-table textarea, .kind-div textarea { background: var(--code); }
+  img.preview { display: block; max-width: 100%; max-height: 280px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; background: #fff; }
+  .tools { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; opacity: 0; transition: opacity .12s; }
+  .block:hover .tools, .block:focus-within .tools, .block.noted .tools, .block.has-add .tools { opacity: 1; }
+  @media (hover: none) { .tools { opacity: 1; } }
+  input.note {
+    display: none; width: 100%; margin-top: 4px; background: var(--note-bg); color: var(--fg);
+    border: 1px dashed var(--note); border-radius: 6px; padding: 6px 10px; font: 13px var(--mono);
+  }
+  .noted input.note, input.note.open { display: block; }
+  .added { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .added .row { display: flex; gap: 6px; align-items: flex-start; }
+  .added textarea { border-color: var(--add); background: var(--add-bg); }
+  .added .tag { font: 11px var(--mono); color: var(--add); padding-top: 9px; }
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 8px 14px; border-radius: 8px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 640px) {
+    .block { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .gutter { display: flex; gap: 12px; align-items: center; padding-top: 2px; }
+    .gutter .id { margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header>
+  <div class="bar">
+    <div class="titleblock">
+      <h1 id="title">Article Review</h1>
+      <div class="sub" id="sub">waiting for a draft…</div>
+    </div>
+    <span class="counts" id="counts"></span>
+    <label class="chk"><input type="checkbox" id="onlyChanged"> changed only</label>
+    <div class="actions">
+      <span class="status" id="status"><span class="dot"></span><span id="statusText"></span></span>
+      <button id="btnReady" class="primary" disabled>Send to Claude</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="hint" id="hint">
+    Tick <b>delete</b> to drop a block, edit its text in place, add a <code>✎ note</code> when you want Claude to rewrite it, or
+    <code>+ paragraph below</code> to insert one. <code>delete section</code> on a heading drops everything under it.
+    Everything saves as you go. When you are done, press <b>Send to Claude</b>, then tell Claude to apply the review.
+  </div>
+  <div id="blocks"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const IMG = __IMAGES__;
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const grow = t => { t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; };
+  const holder = $("#blocks");
+  const toastEl = $("#toast");
+  let toastTimer = null;
+  const toast = m => { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600); };
+
+  let db = null, col = null, colName = null, unsubBlocks = null, canWrite = true;
+  let meta = null, sig = "";
+  let M = {}, R = {}, ORDER = [];
+  const Q = new Map();
+
+  function showEmpty(title, text) {
+    holder.replaceChildren();
+    const box = el("div", "empty");
+    box.append(el("h2", null, title), el("div", null, text));
+    holder.append(box);
+    $("#btnReady").disabled = true;
+  }
+
+  /* ---------- saving: one write at a time per block, bursts coalesced ---------- */
+  function dirty(id) { const s = Q.get(id); return !!s && (!!s.timer || s.busy || Object.keys(s.patch).length > 0); }
+  function save(id, patch, delay) {
+    if (!canWrite || !col) return;
+    let s = Q.get(id);
+    if (!s) { s = { patch: {}, timer: null, busy: false }; Q.set(id, s); }
+    Object.assign(s.patch, patch);
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => flush(id), delay || 0);
+    $("#sub").dataset.saving = "1";
+    renderSub();
+    if (meta && meta.status && meta.status !== "review") { meta.status = "review"; db.doc("meta/article").update({ status: "review" }).catch(() => {}); }
+  }
+  async function flush(id) {
+    const s = Q.get(id);
+    if (!s) return;
+    if (s.busy) { s.timer = setTimeout(() => flush(id), 150); return; }
+    s.timer = null;
+    const patch = s.patch; s.patch = {};
+    if (!Object.keys(patch).length) return;
+    s.busy = true;
+    try { await col.doc(id).update(patch); }
+    catch (e) { toast("Could not save " + id + (e && e.code ? " (" + e.code + ")" : "")); }
+    s.busy = false;
+    if (Object.keys(s.patch).length) flush(id);
+    else if (![...Q.values()].some(x => x.timer || x.busy || Object.keys(x.patch).length)) { delete $("#sub").dataset.saving; renderSub(); }
+  }
+  async function flushAll() {
+    for (const id of Q.keys()) { const s = Q.get(id); clearTimeout(s.timer); s.timer = null; await flush(id); }
+    while ([...Q.values()].some(x => x.busy)) await new Promise(r => setTimeout(r, 60));
+  }
+
+  /* ---------- helpers on block data ---------- */
+  const level = id => { const d = M[id]; return d && d.kind === "heading" ? (d.text.match(/^#+/) || [""])[0].length : 99; };
+  const isEdited = id => { const d = M[id]; return d.edit != null && d.edit !== d.text; };
+  const addList = id => (M[id].after || []).filter(t => typeof t === "string");
+
+  function refresh() {
+    let del = 0, ed = 0, nt = 0, ad = 0;
+    for (const id of ORDER) {
+      const d = M[id], r = R[id];
+      const isD = !!d.deleted, isE = isEdited(id), isN = !!(d.note && d.note.trim()), a = addList(id);
+      r.row.classList.toggle("deleted", isD);
+      r.row.classList.toggle("edited", isE && !isD);
+      r.row.classList.toggle("noted", isN);
+      r.row.classList.toggle("has-add", a.length > 0);
+      del += isD; ed += isE; nt += isN; ad += a.filter(t => t.trim()).length;
+    }
+    $("#counts").innerHTML = "";
+    const c = $("#counts");
+    [[del, "deleted"], [ed, "edited"], [nt, "notes"], [ad, "added"]].forEach(([n, w], i) => {
+      if (i) c.append(" · ");
+      const b = el("b", null, String(n)); c.append(b, " " + w);
+    });
+  }
+
+  /* ---------- block UI ---------- */
+  function renderAdded(id) {
+    const r = R[id]; r.added.replaceChildren();
+    addList(id).forEach((txt, i) => {
+      const row = el("div", "row");
+      const t = el("textarea"); t.rows = 1; t.value = txt; t.placeholder = "new paragraph (markdown)…"; t.disabled = !canWrite;
+      t.id = "add-" + id + "-" + i;
+      t.addEventListener("input", () => { const a = addList(id).slice(); a[i] = t.value; M[id].after = a; save(id, { after: a }, 700); grow(t); refresh(); });
+      const x = el("button", "quiet", "✕"); x.title = "remove this paragraph"; x.disabled = !canWrite;
+      x.onclick = () => { const a = addList(id).slice(); a.splice(i, 1); M[id].after = a; save(id, { after: a }, 0); renderAdded(id); refresh(); };
+      row.append(el("span", "tag", "+new"), t, x); r.added.append(row);
+      requestAnimationFrame(() => grow(t));
+    });
+  }
+
+  function buildBlock(id, d) {
+    const row = el("div", "block kind-" + d.kind);
+    const gutter = el("div", "gutter");
+    let chk = null;
+    if (d.kind !== "frontmatter") {
+      const lab = el("label", "chk"); chk = el("input"); chk.type = "checkbox"; chk.id = "del-" + id; chk.disabled = !canWrite;
+      lab.append(chk, "delete"); gutter.append(lab);
+    }
+    gutter.append(el("span", "id", id + " · " + d.kind));
+    const body = el("div");
+    if (d.kind === "image") {
+      const m = /\(([^)\s]+)/.exec(d.text); const file = m ? m[1].split("/").pop() : "";
+      if (IMG[file]) { const im = el("img", "preview"); im.src = IMG[file]; im.alt = file; body.append(im); }
+    }
+    const ta = el("textarea"); ta.rows = 1; ta.id = "txt-" + id; ta.disabled = !canWrite; ta.spellcheck = true;
+    body.append(ta);
+    const tools = el("div", "tools");
+    const bNote = el("button", "quiet", "✎ note"), bAdd = el("button", "quiet", "+ paragraph below");
+    bNote.disabled = bAdd.disabled = !canWrite;
+    tools.append(bNote, bAdd);
+    let bSec = null;
+    if (d.kind === "heading") { bSec = el("button", "quiet", "delete section"); bSec.disabled = !canWrite; tools.append(bSec); }
+    const note = el("input", "note"); note.id = "note-" + id; note.disabled = !canWrite;
+    note.placeholder = "note for Claude: rewrite / expand / shorten / verify…";
+    const added = el("div", "added");
+    body.append(tools, note, added);
+    row.append(gutter, body);
+    R[id] = { row, ta, chk, note, added };
+
+    ta.addEventListener("input", () => { const v = ta.value; M[id].edit = v === M[id].text ? null : v; save(id, { edit: M[id].edit }, 700); grow(ta); refresh(); });
+    note.addEventListener("input", () => { const v = note.value; M[id].note = v.trim() ? v : null; save(id, { note: M[id].note }, 700); refresh(); });
+    bNote.onclick = () => { note.classList.toggle("open"); note.focus(); };
+    bAdd.onclick = () => { const a = addList(id).concat([""]); M[id].after = a; save(id, { after: a }, 0); renderAdded(id); refresh(); const l = R[id].added.querySelectorAll("textarea"); l[l.length - 1].focus(); };
+    if (chk) chk.addEventListener("change", () => { M[id].deleted = chk.checked; save(id, { deleted: chk.checked }, 0); refresh(); });
+    if (bSec) bSec.onclick = () => {
+      const lv = level(id), i0 = ORDER.indexOf(id), ids = [id];
+      for (let j = i0 + 1; j < ORDER.length; j++) { if (level(ORDER[j]) <= lv) break; ids.push(ORDER[j]); }
+      const all = ids.every(x => M[x].deleted);
+      ids.forEach(x => { M[x].deleted = !all; R[x].chk.checked = !all; save(x, { deleted: !all }, 0); });
+      refresh(); toast(all ? "section restored" : ids.length + " blocks marked for deletion");
+    };
+    syncFields(id);
+    return row;
+  }
+
+  function syncFields(id) {
+    const d = M[id], r = R[id];
+    if (r.chk) r.chk.checked = !!d.deleted;
+    if (document.activeElement !== r.ta) { r.ta.value = d.edit != null ? d.edit : d.text; grow(r.ta); }
+    if (document.activeElement !== r.note) r.note.value = d.note || "";
+    const hasFocusInAdded = r.added.contains(document.activeElement);
+    if (!hasFocusInAdded && JSON.stringify(addList(id)) !== r.addedSig) { r.addedSig = JSON.stringify(addList(id)); renderAdded(id); }
+  }
+
+  function onBlocks(snap) {
+    clearTimeout(loadTimer);
+    const docs = snap.docs;
+    const newSig = docs.map(d => d.id).join(",");
+    if (newSig !== sig) {
+      sig = newSig; M = {}; R = {}; ORDER = [];
+      holder.replaceChildren();
+      docs.forEach(s => { const d = Object.assign({}, s.data()); M[s.id] = d; ORDER.push(s.id); });
+      ORDER.forEach(id => { const row = buildBlock(id, M[id]); holder.append(row); R[id].addedSig = JSON.stringify(addList(id)); renderAdded(id); });
+      requestAnimationFrame(() => ORDER.forEach(id => grow(R[id].ta)));
+    } else {
+      docs.forEach(s => { if (dirty(s.id)) return; M[s.id] = Object.assign({}, s.data()); syncFields(s.id); });
+    }
+    $("#btnReady").disabled = !canWrite || !ORDER.length;
+    refresh();
+    if (!ORDER.length) showEmpty("This round has no blocks", "Ask Claude to load a draft.");
+  }
+
+  function attach(name) {
+    if (unsubBlocks) unsubBlocks();
+    colName = name; sig = ""; M = {}; R = {}; ORDER = [];
+    col = db.collection(name);
+    unsubBlocks = col.orderBy("order").onSnapshot(onBlocks, e => showEmpty("Could not load the draft", "The store answered with: " + (e && e.code ? e.code : "an error") + "."));
+  }
+
+  function renderSub() {
+    const s = $("#sub");
+    if (!meta) { s.textContent = "waiting for a draft…"; return; }
+    const saving = s.dataset.saving ? " · saving…" : (canWrite ? " · saved" : " · read-only");
+    s.textContent = (meta.file || "") + saving;
+  }
+  function renderMeta() {
+    $("#title").textContent = meta.title || "Article Review";
+    const st = $("#status"); st.className = "status " + (meta.status || "review");
+    const word = { review: "In review", ready: "Sent to Claude", applied: "Applied" }[meta.status || "review"] || meta.status;
+    $("#statusText").textContent = word + " · round " + (meta.round || 1);
+    renderSub();
+  }
+
+  $("#onlyChanged").addEventListener("change", e => holder.classList.toggle("only-changed", e.target.checked));
+  $("#btnReady").onclick = async () => {
+    const b = $("#btnReady"); b.disabled = true;
+    try {
+      await flushAll();
+      await db.doc("meta/article").update({ status: "ready", readyAt: Date.now() });
+      toast("Sent. Tell Claude: apply the review.");
+    } catch (e) { toast("Could not send" + (e && e.code ? " (" + e.code + ")" : "")); }
+    b.disabled = !canWrite;
+  };
+  window.addEventListener("resize", () => ORDER.forEach(id => R[id] && grow(R[id].ta)));
+
+  let loadTimer = null;
+  (async () => {
+    try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
+    if (!db) { showEmpty("Open this page in claude.ai", "The review needs the artifact's database, which is only available to signed-in viewers."); return; }
+    try {
+      const user = await window.claude.use("user");
+      const cw = user ? await user.can("data.write") : null;
+      canWrite = cw !== false;
+    } catch (e) {}
+    if (!canWrite) $("#hint").textContent = "You can read this review but not change it.";
+    showEmpty("No draft loaded yet", "Ask Claude to load an article into this review.");
+    loadTimer = setTimeout(() => toast("Still waiting for the store… check your connection."), 10000);
+    db.doc("meta/article").onSnapshot(snap => {
+      if (!snap.exists) { clearTimeout(loadTimer); return; }
+      meta = Object.assign({}, snap.data());
+      renderMeta();
+      if (meta.collection && meta.collection !== colName) attach(meta.collection);
+    }, e => showEmpty("Could not reach the review", "The store answered with: " + (e && e.code ? e.code : "an error") + "."));
+  })();
+})();
+</script>

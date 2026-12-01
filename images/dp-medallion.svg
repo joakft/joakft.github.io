@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 410">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#7b8191"/>
+    </marker>
+  </defs>
+  <rect width="920" height="410" fill="#f4f5f8"/>
+  <g font-family="Menlo, Consolas, monospace" text-anchor="middle">
+    <!-- boxes: x = 16 + i*152, w = 128 -->
+    <rect x="16" y="86" width="128" height="92" rx="8" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="80" y="116" font-size="13" font-weight="700" fill="#383a42">Sources</text>
+    <text x="80" y="138" font-size="10" fill="#7b8191">apps · events</text>
+    <text x="80" y="153" font-size="10" fill="#7b8191">SaaS · databases</text>
+
+    <rect x="168" y="86" width="128" height="92" rx="8" fill="#dde2ea" stroke="#cdd2dc"/>
+    <text x="232" y="116" font-size="13" font-weight="700" fill="#383a42">Bronze</text>
+    <text x="232" y="138" font-size="10" fill="#5d6577">raw, as landed</text>
+    <text x="232" y="153" font-size="10" fill="#5d6577">append-only</text>
+
+    <rect x="320" y="86" width="128" height="92" rx="8" fill="#dde2ea" stroke="#cdd2dc"/>
+    <text x="384" y="116" font-size="13" font-weight="700" fill="#383a42">Silver</text>
+    <text x="384" y="138" font-size="10" fill="#5d6577">cleaned, typed</text>
+    <text x="384" y="153" font-size="10" fill="#5d6577">dedupe · join</text>
+
+    <rect x="472" y="86" width="128" height="92" rx="8" fill="#ffffff" stroke="#3a6fe0" stroke-width="2"/>
+    <text x="536" y="116" font-size="13" font-weight="700" fill="#2b4fa8">Gold</text>
+    <text x="536" y="138" font-size="10" fill="#5d6577">business-ready</text>
+    <text x="536" y="153" font-size="10" fill="#5d6577">marts · rollups</text>
+
+    <rect x="624" y="86" width="128" height="92" rx="8" fill="#e3ebfb" stroke="#3a6fe0" stroke-width="2"/>
+    <text x="688" y="116" font-size="13" font-weight="700" fill="#2b4fa8">Semantic layer</text>
+    <text x="688" y="138" font-size="10" fill="#5d6577">metric definitions</text>
+    <text x="688" y="153" font-size="10" fill="#5d6577">one definition each</text>
+
+    <rect x="776" y="86" width="128" height="92" rx="8" fill="#3a6fe0"/>
+    <text x="840" y="116" font-size="13" font-weight="700" fill="#ffffff">Consumers</text>
+    <text x="840" y="138" font-size="10" fill="#dbe6fb">BI · notebooks</text>
+    <text x="840" y="153" font-size="10" fill="#dbe6fb">tests · AI agents</text>
+
+    <g stroke="#7b8191" stroke-width="2" marker-end="url(#a)">
+      <line x1="146" y1="132" x2="166" y2="132"/>
+      <line x1="298" y1="132" x2="318" y2="132"/>
+      <line x1="450" y1="132" x2="470" y2="132"/>
+      <line x1="602" y1="132" x2="622" y2="132"/>
+      <line x1="754" y1="132" x2="774" y2="132"/>
+    </g>
+
+    <!-- contract marker -->
+    <text x="156" y="64" font-size="10" fill="#3a6fe0">data contract</text>
+    <line x1="156" y1="70" x2="156" y2="84" stroke="#3a6fe0" stroke-width="2" stroke-dasharray="3 3"/>
+
+    <!-- ownership bars -->
+    <rect x="168" y="196" width="128" height="26" rx="6" fill="#dde2ea"/>
+    <text x="232" y="213" font-size="10" fill="#383a42">platform / data eng.</text>
+    <rect x="320" y="196" width="128" height="26" rx="6" fill="#fbfbfd" stroke="#9db8ee" stroke-dasharray="4 3"/>
+    <text x="384" y="213" font-size="10" fill="#2b4fa8">shared zone</text>
+    <rect x="472" y="196" width="432" height="26" rx="6" fill="#e3ebfb"/>
+    <text x="688" y="213" font-size="11" fill="#2b4fa8" font-weight="700">analytics side · yours or next door</text>
+
+    <!-- cross-cutting rails -->
+    <rect x="16" y="246" width="888" height="40" rx="8" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="30" y="271" font-size="12" font-weight="700" fill="#383a42" text-anchor="start">Governance</text>
+    <text x="200" y="271" font-size="11" fill="#7b8191" text-anchor="start">who may see what · privacy · retention · quality — set by the organization, enforced by the platform</text>
+    <rect x="16" y="294" width="888" height="40" rx="8" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="30" y="319" font-size="12" font-weight="700" fill="#383a42" text-anchor="start">Catalog · lineage</text>
+    <text x="200" y="319" font-size="11" fill="#7b8191" text-anchor="start">describe and watch every layer: where it came from, who owns it, whether it is fresh</text>
+    <rect x="16" y="342" width="888" height="40" rx="8" fill="#fbfbfd" stroke="#cdd2dc" stroke-dasharray="5 4"/>
+    <text x="30" y="367" font-size="12" font-weight="700" fill="#383a42" text-anchor="start">Data mesh</text>
+    <text x="200" y="367" font-size="11" fill="#7b8191" text-anchor="start">an organizational choice about who owns each layer: one central team, or each business domain</text>
+  </g>
+</svg>

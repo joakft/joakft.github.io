@@ -3,3 +3,7 @@
 .Rproj.user
 
 **/*.quarto_ipynb
+
+# local-only drafts and generated review pages (never published)
+/drafts/
+/review/
