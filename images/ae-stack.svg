@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 416">
+  <rect width="920" height="416" fill="#f4f5f8"/>
+  <g font-family="Menlo, Consolas, monospace">
+    <rect x="10" y="14" width="900" height="58" rx="10" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="26" y="39" font-size="13" font-weight="700" fill="#383a42">Ingestion</text>
+    <text x="26" y="57" font-size="10" fill="#7b8191">mostly platform</text>
+    <rect x="222" y="29" width="76" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="260.0" y="47" font-size="11" fill="#383a42" text-anchor="middle">Fivetran</text>
+    <rect x="306" y="29" width="69" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="340.5" y="47" font-size="11" fill="#383a42" text-anchor="middle">Airbyte</text>
+    <rect x="383" y="29" width="116" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="441.0" y="47" font-size="11" fill="#383a42" text-anchor="middle">CDC (Debezium)</text>
+    <rect x="507" y="29" width="56" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="535.0" y="47" font-size="11" fill="#383a42" text-anchor="middle">Kafka</text>
+    <rect x="571" y="29" width="116" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="629.0" y="47" font-size="11" fill="#383a42" text-anchor="middle">custom scripts</text>
+    <rect x="10" y="80" width="900" height="58" rx="10" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="26" y="105" font-size="13" font-weight="700" fill="#383a42">Storage &amp; compute</text>
+    <text x="26" y="123" font-size="10" fill="#7b8191">platform</text>
+    <rect x="222" y="95" width="82" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="263.0" y="113" font-size="11" fill="#383a42" text-anchor="middle">Snowflake</text>
+    <rect x="312" y="95" width="89" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="356.5" y="113" font-size="11" fill="#383a42" text-anchor="middle">Databricks</text>
+    <rect x="409" y="95" width="76" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="447.0" y="113" font-size="11" fill="#383a42" text-anchor="middle">BigQuery</text>
+    <rect x="493" y="95" width="76" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="531.0" y="113" font-size="11" fill="#383a42" text-anchor="middle">Redshift</text>
+    <rect x="577" y="95" width="62" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="608.0" y="113" font-size="11" fill="#383a42" text-anchor="middle">DuckDB</text>
+    <rect x="647" y="95" width="76" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="685.0" y="113" font-size="11" fill="#383a42" text-anchor="middle">Postgres</text>
+    <rect x="10" y="146" width="900" height="58" rx="10" fill="#eef3fd" stroke="#9db8ee"/>
+    <text x="26" y="171" font-size="13" font-weight="700" fill="#2b4fa8">Transformation</text>
+    <text x="26" y="189" font-size="10" fill="#3a6fe0">analytics engineering core</text>
+    <rect x="222" y="161" width="42" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="243.0" y="179" font-size="11" fill="#383a42" text-anchor="middle">dbt</text>
+    <rect x="272" y="161" width="69" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="306.5" y="179" font-size="11" fill="#383a42" text-anchor="middle">SQLMesh</text>
+    <rect x="349" y="161" width="76" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="387.0" y="179" font-size="11" fill="#383a42" text-anchor="middle">Dataform</text>
+    <rect x="433" y="161" width="122" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="494.0" y="179" font-size="11" fill="#383a42" text-anchor="middle">Spark / PySpark</text>
+    <rect x="563" y="161" width="116" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="621.0" y="179" font-size="11" fill="#383a42" text-anchor="middle">dynamic tables</text>
+    <rect x="10" y="212" width="900" height="58" rx="10" fill="#eef3fd" stroke="#9db8ee"/>
+    <text x="26" y="237" font-size="13" font-weight="700" fill="#2b4fa8">Orchestration</text>
+    <text x="26" y="255" font-size="10" fill="#3a6fe0">analytics engineering core</text>
+    <rect x="222" y="227" width="49" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="246.5" y="245" font-size="11" fill="#383a42" text-anchor="middle">cron</text>
+    <rect x="279" y="227" width="69" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="313.5" y="245" font-size="11" fill="#383a42" text-anchor="middle">Airflow</text>
+    <rect x="356" y="227" width="69" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="390.5" y="245" font-size="11" fill="#383a42" text-anchor="middle">Dagster</text>
+    <rect x="433" y="227" width="69" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="467.5" y="245" font-size="11" fill="#383a42" text-anchor="middle">Prefect</text>
+    <rect x="510" y="227" width="122" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="571.0" y="245" font-size="11" fill="#383a42" text-anchor="middle">Databricks Jobs</text>
+    <rect x="640" y="227" width="122" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="701.0" y="245" font-size="11" fill="#383a42" text-anchor="middle">Snowflake Tasks</text>
+    <rect x="10" y="278" width="900" height="58" rx="10" fill="#eef3fd" stroke="#9db8ee"/>
+    <text x="26" y="303" font-size="13" font-weight="700" fill="#2b4fa8">Quality &amp; delivery</text>
+    <text x="26" y="321" font-size="10" fill="#3a6fe0">analytics engineering core</text>
+    <rect x="222" y="293" width="82" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="263.0" y="311" font-size="11" fill="#383a42" text-anchor="middle">dbt tests</text>
+    <rect x="312" y="293" width="49" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="336.5" y="311" font-size="11" fill="#383a42" text-anchor="middle">Soda</text>
+    <rect x="369" y="293" width="143" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="440.5" y="311" font-size="11" fill="#383a42" text-anchor="middle">Great Expectations</text>
+    <rect x="520" y="293" width="116" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="578.0" y="311" font-size="11" fill="#383a42" text-anchor="middle">GitHub Actions</text>
+    <rect x="644" y="293" width="69" height="28" rx="6" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="678.5" y="311" font-size="11" fill="#383a42" text-anchor="middle">slim CI</text>
+    <rect x="10" y="344" width="900" height="58" rx="10" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="26" y="369" font-size="13" font-weight="700" fill="#383a42">Consumption</text>
+    <text x="26" y="387" font-size="10" fill="#7b8191">shared with analysts</text>
+    <rect x="222" y="359" width="62" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="253.0" y="377" font-size="11" fill="#383a42" text-anchor="middle">Looker</text>
+    <rect x="292" y="359" width="69" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="326.5" y="377" font-size="11" fill="#383a42" text-anchor="middle">Tableau</text>
+    <rect x="369" y="359" width="76" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="407.0" y="377" font-size="11" fill="#383a42" text-anchor="middle">Metabase</text>
+    <rect x="453" y="359" width="82" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="494.0" y="377" font-size="11" fill="#383a42" text-anchor="middle">notebooks</text>
+    <rect x="543" y="359" width="163" height="28" rx="6" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="624.5" y="377" font-size="11" fill="#383a42" text-anchor="middle">experimentation tools</text>
+  </g>
+</svg>

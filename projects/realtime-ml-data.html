@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-01">
+<meta name="description" content="How features, feature stores, model serving and streaming transformations fit together, and how to keep batch training data and real-time serving consistent. An ML-engineering view of the analytics engineering problem.">
+
+<title>Real-time ML data: features, serving and consistency – Joaquin Fernandez Tapia</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bd72eaefe38e9717bc96f08720426bbe.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e60d20a48455df38f2715d91aace9c86.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Joaquin Fernandez Tapia</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Profile</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../projects.html"> 
+<span class="menu-text">Projects &amp; Articles</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../links.html"> 
+<span class="menu-text">Links</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/joakft"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/joaquinfernandez-tapia-07493b199"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Real-time ML data: features, serving and consistency</h1>
+<p class="subtitle lead">The analytics-engineering problem, redone for models that must answer in milliseconds.</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">machine-learning</div>
+    <div class="quarto-category">feature-stores</div>
+    <div class="quarto-category">streaming</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    How features, feature stores, model serving and streaming transformations fit together, and how to keep batch training data and real-time serving consistent. An ML-engineering view of the analytics engineering problem.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 1, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/rt-hero.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+<p>An analytics pipeline is judged on whether a number is right tomorrow morning. A machine-learning system is judged on whether a prediction is right in the next hundred milliseconds, and also on whether that prediction could be reproduced on last month’s data to train the next model. The ingredients are the same as in the rest of this series: definitions, layers, ownership, trust. What changes is that there are <strong>two clocks and one definition</strong>.</p>
+<p>This article is the machine-learning engineering view of the problem. It follows the <a href="../projects/data-platforms-for-analysts.html">platform map</a>, the <a href="../projects/data-meaning-layer.html">meaning layer</a> and the <a href="../projects/analytics-engineering-pipelines.html">analytics engineering view</a>, and reuses their vocabulary.</p>
+<p>The short version: <strong>most real-time ML failures are not model failures. They are the same feature computed two different ways, at two different times.</strong></p>
+<section id="what-ml-adds-to-the-data-problem" class="level2">
+<h2 class="anchored" data-anchor-id="what-ml-adds-to-the-data-problem">What ML adds to the data problem</h2>
+<p>A model creates three data demands that an ordinary analytics table does not:</p>
+<ul>
+<li><strong>Training</strong> needs large volumes of history, reconstructed as it looked <em>at the time</em> of each decision.</li>
+<li><strong>Serving</strong> needs a small amount of current data for one entity, fast.</li>
+<li><strong>Feedback</strong> needs a record of what the model saw and did, joined later to what actually happened.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Batch (training, scoring)</th>
+<th>Real time (serving)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Latency</td>
+<td>Minutes to hours</td>
+<td>Milliseconds to seconds</td>
+</tr>
+<tr class="even">
+<td>Data per request</td>
+<td>Millions of rows</td>
+<td>A handful of keys</td>
+</tr>
+<tr class="odd">
+<td>Correctness</td>
+<td>Point-in-time correct history</td>
+<td>Fresh, available, consistent with training</td>
+</tr>
+<tr class="even">
+<td>Typical failure</td>
+<td>Leakage from future data</td>
+<td>Missing, stale or differently computed features</td>
+</tr>
+<tr class="odd">
+<td>Typical tooling</td>
+<td>Warehouse, Spark, dbt</td>
+<td>Streams, key-value stores, APIs</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="two-paths-one-definition" class="level2">
+<h2 class="anchored" data-anchor-id="two-paths-one-definition">Two paths, one definition</h2>
+<p>The architecture most teams converge on has two paths that share a registry of feature definitions.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/rt-architecture.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<p>The batch path computes features from warehouse history, stores them for training and, where needed, <strong>materializes</strong> the latest values into an online store. The real-time path processes events as they arrive, keeps those features fresh, and serves them to the model. Both paths log what was served and what happened next, and that log becomes training data.</p>
+<p>Everything else in this article is about keeping those two paths from drifting apart.</p>
+</section>
+<section id="features-precisely" class="level2">
+<h2 class="anchored" data-anchor-id="features-precisely">Features, precisely</h2>
+<p>A <strong>feature</strong> is a value about an <em>entity</em> (a card, a user, a merchant) at a <em>point in time</em>, computed by a defined rule over a <em>window</em>. Each of those four words is a place where definitions go wrong. By freshness, features come in three kinds:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Computed</th>
+<th>Example</th>
+<th>Cost and complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Batch</td>
+<td>On a schedule, from the warehouse</td>
+<td>Average spend over 30 days</td>
+<td>Low: it is analytics engineering</td>
+</tr>
+<tr class="even">
+<td>Streaming</td>
+<td>Continuously, as events arrive</td>
+<td>Transactions in the last 10 minutes</td>
+<td>High: state, ordering, late data</td>
+</tr>
+<tr class="odd">
+<td>Request-time (on demand)</td>
+<td>Inside the request itself</td>
+<td>This amount divided by the customer’s average</td>
+<td>Low latency cost, but logic runs in the serving path</td>
+</tr>
+</tbody>
+</table>
+<p>Most useful systems mix all three. The skill is deciding which signals genuinely need to be fresh, which is covered below.</p>
+</section>
+<section id="feature-stores-and-registries" class="level2">
+<h2 class="anchored" data-anchor-id="feature-stores-and-registries">Feature stores and registries</h2>
+<p>A feature store is less mysterious than it sounds. It is four pieces:</p>
+<ul>
+<li>An <strong>offline store</strong>: your warehouse or lakehouse, holding feature history for training.</li>
+<li>An <strong>online store</strong>: a low-latency key-value database (Redis, DynamoDB, Cassandra, Bigtable and similar) holding the latest values per entity.</li>
+<li>A <strong>registry</strong>: the catalog of feature definitions, owners, versions and lineage.</li>
+<li>A <strong>serving and materialization layer</strong> that moves values between them and answers lookups.</li>
+</ul>
+<p>Examples include Feast (open source), Tecton, Hopsworks, and the feature stores built into Databricks, Snowflake, SageMaker and Vertex AI.</p>
+<p><strong>How it relates to what you already know.</strong> The registry is a catalog for features, with the same questions: who owns this, what does it mean, where does it come from, who depends on it. Lineage should run from raw data through features and models to decisions. Governance applies too: a feature built from personal data inherits its restrictions.</p>
+<p><strong>Do you need one?</strong> Not at first. A table of precomputed features, a nightly job and a key-value cache can carry a single model a long way. A feature store earns its keep when several models share features, when training and serving have already diverged, or when more than one team computes the same signal.</p>
+</section>
+<section id="point-in-time-correctness-and-skew" class="level2">
+<h2 class="anchored" data-anchor-id="point-in-time-correctness-and-skew">Point-in-time correctness and skew</h2>
+<p>Two problems account for most quiet failures.</p>
+<p><strong>Leakage.</strong> A training example for a decision made on 1 March must only use information available on 1 March. A join that picks up the customer’s <em>current</em> 30-day average gives the model a view of the future, and offline metrics look wonderful until production.</p>
+<p><strong>Training-serving skew.</strong> The feature the model trained on and the feature it receives in production differ, because of different code, different data sources, different time zones or different null handling.</p>
+<p>The remedy for leakage is a point-in-time (as-of) join: for each labeled event, take the latest feature value that was valid at or before its timestamp.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- training set: features as they were known when each decision was made</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> l.transaction_id, l.<span class="kw">label</span>, f.txn_count_30d, f.avg_amount_30d</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">from</span> labels l</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">join</span> feature_history f</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">on</span> f.card_id <span class="op">=</span> l.card_id</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a> <span class="kw">and</span> f.valid_from <span class="op">&lt;=</span> l.event_ts</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>qualify <span class="fu">row_number</span>() <span class="kw">over</span> (</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">partition</span> <span class="kw">by</span> l.transaction_id</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">order</span> <span class="kw">by</span> f.valid_from <span class="kw">desc</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>) <span class="op">=</span> <span class="dv">1</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Some engines (Snowflake and DuckDB, for example) offer a native <code>ASOF JOIN</code>; the idea is the same. Feature stores package this as “get historical features”.</p>
+</section>
+<section id="real-time-transformation" class="level2">
+<h2 class="anchored" data-anchor-id="real-time-transformation">Real-time transformation</h2>
+<p>Streaming turns events into fresh features. A typical path is application events into a log (Kafka or a cloud equivalent), through a processor (Flink, Spark Structured Streaming, Kafka Streams), into an online store.</p>
+<p>The concepts that matter most, and how they show up as symptoms:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>What it means</th>
+<th>Symptom when ignored</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Event time vs processing time</td>
+<td>When it happened vs when you saw it</td>
+<td>Counts shift when traffic is delayed</td>
+</tr>
+<tr class="even">
+<td>Windows</td>
+<td>Tumbling, sliding or session grouping of events</td>
+<td>A “last 10 minutes” feature that is really “since the last tick”</td>
+</tr>
+<tr class="odd">
+<td>Watermarks and late data</td>
+<td>How long to wait for stragglers</td>
+<td>Features that change after being served</td>
+</tr>
+<tr class="even">
+<td>State</td>
+<td>What the processor remembers between events</td>
+<td>Slow restarts, memory blowups</td>
+</tr>
+<tr class="odd">
+<td>Delivery semantics</td>
+<td>At-least-once vs exactly-once</td>
+<td>Double-counted events unless writes are idempotent</td>
+</tr>
+<tr class="even">
+<td>Replay</td>
+<td>Reprocessing history from the log</td>
+<td>Backfills that disagree with live values</td>
+</tr>
+</tbody>
+</table>
+<p>Aim for processing that is idempotent and keyed: replaying the same events must produce the same state, and one entity’s events must be handled in order.</p>
+</section>
+<section id="model-serving-and-data-fetching" class="level2">
+<h2 class="anchored" data-anchor-id="model-serving-and-data-fetching">Model serving and data fetching</h2>
+<p><strong>Modes of serving.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mode</th>
+<th>How it works</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Batch scoring</td>
+<td>A job scores a table on a schedule</td>
+<td>Daily churn lists, recommendations refreshed overnight</td>
+</tr>
+<tr class="even">
+<td>Online (real time)</td>
+<td>An API scores one request</td>
+<td>Fraud, ranking, pricing at the moment of decision</td>
+</tr>
+<tr class="odd">
+<td>Streaming inference</td>
+<td>Scores events inside the stream</td>
+<td>Continuous monitoring, alerting</td>
+</tr>
+<tr class="even">
+<td>Edge or embedded</td>
+<td>The model ships with the application</td>
+<td>No network round trip allowed</td>
+</tr>
+</tbody>
+</table>
+<p>Online serving runs on platforms such as SageMaker, Vertex AI, Databricks Model Serving, KServe, BentoML or Triton, with a model registry (MLflow is common) tracking versions.</p>
+<p><strong>The latency budget.</strong> A real-time decision has a total budget, say 100 ms, split among network, feature fetching, the model and post-processing. Feature fetching is often the largest controllable piece, so design it deliberately:</p>
+<ul>
+<li>Prefer a single batched key lookup over many sequential ones.</li>
+<li>Precompute what you can; compute at request time only what must use request data.</li>
+<li>Set timeouts, and decide what the model does when a feature is missing: a sensible default plus a “was missing” indicator is usually better than failing the request.</li>
+<li>Watch the 99th percentile, not the average. Fraud and payments are judged on the tail.</li>
+</ul>
+<p><strong>Rolling out models.</strong> Shadow a new model beside the old one, then canary it, then experiment on it. Model A/B tests are ordinary experiments with extra care about logging which version made each decision.</p>
+</section>
+<section id="a-fraud-pipeline-end-to-end" class="level2">
+<h2 class="anchored" data-anchor-id="a-fraud-pipeline-end-to-end">A fraud pipeline, end to end</h2>
+<p>Fraud is the clearest case because it needs both fresh signals and long memory.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/rt-fraud.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<ol type="1">
+<li>A card payment arrives at the gateway with request data: amount, merchant, device.</li>
+<li>The API fetches features from the online store: <strong>profile</strong> features computed in batch (30-day average spend) and <strong>velocity</strong> features computed by the stream (transactions in the last 10 minutes).</li>
+<li>Request-time features are derived in place, for example this amount against the customer’s average.</li>
+<li>Rules and a model score the transaction, with a pinned model version.</li>
+<li>The system approves, sends to review or declines, all inside the budget.</li>
+<li>Everything is logged: the exact feature values served, the score, the decision and the model version.</li>
+<li>Labels arrive late. Chargebacks and analyst reviews take days or weeks to confirm what was fraud.</li>
+<li>Retraining joins labels back to the <em>logged</em> features and evaluates on a held-out later period.</li>
+</ol>
+<p>Two details trip teams up. Labels are delayed and incomplete, so recent data has fewer confirmed frauds and looks safer than it is; use a maturation window before treating a period as final. And the model’s own decisions change the data it sees later: transactions it declined never produce a chargeback label.</p>
+</section>
+<section id="batch-and-real-time-consistency" class="level2">
+<h2 class="anchored" data-anchor-id="batch-and-real-time-consistency">Batch and real-time consistency</h2>
+<p>This is the central problem. Four approaches, each with a cost:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>How it works</th>
+<th>Strength</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dual implementation</td>
+<td>SQL for batch, streaming code for real time</td>
+<td>Each path uses native tools</td>
+<td>Two implementations drift; skew by design</td>
+</tr>
+<tr class="even">
+<td>Single definition, two executions</td>
+<td>One feature definition compiled to batch and streaming</td>
+<td>Consistent logic</td>
+<td>Constrains what you can express</td>
+</tr>
+<tr class="odd">
+<td>Streaming first (kappa)</td>
+<td>The stream is the source; backfill by replaying the log</td>
+<td>One code path</td>
+<td>Replay is hard at scale; needs long retention</td>
+</tr>
+<tr class="even">
+<td>Log and wait</td>
+<td>Record the exact features served; train on the logs</td>
+<td>Training matches serving exactly</td>
+<td>Slow to accumulate; new features have no history</td>
+</tr>
+</tbody>
+</table>
+<p>Many teams use the last approach for ground truth and one of the others to bootstrap new features. Whichever you choose, add tests:</p>
+<ul>
+<li><strong>Parity checks.</strong> For a sample of entities and timestamps, compare the online value with the offline value recomputed for the same moment, and alert when they diverge beyond a tolerance.</li>
+<li><strong>Freshness checks.</strong> Compare the age of served values against the promised freshness.</li>
+<li><strong>Null and default rates.</strong> A sudden rise in served defaults means a feature stopped arriving.</li>
+</ul>
+<p>The older “lambda architecture” (separate batch and speed layers merged at query time) is the dual-implementation pattern with a name. Its lasting lesson is the cost of maintaining two code paths.</p>
+</section>
+<section id="feedback-labels-and-monitoring" class="level2">
+<h2 class="anchored" data-anchor-id="feedback-labels-and-monitoring">Feedback, labels and monitoring</h2>
+<p>A model in production needs monitoring at several levels:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What to watch</th>
+<th>Example signal</th>
+<th>Catches</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data quality</td>
+<td>Missing rate, range checks, staleness per feature</td>
+<td>Broken pipelines before the model suffers</td>
+</tr>
+<tr class="even">
+<td>Data drift</td>
+<td>Distribution of inputs against training</td>
+<td>The world changing</td>
+</tr>
+<tr class="odd">
+<td>Prediction drift</td>
+<td>Distribution of scores</td>
+<td>Silent upstream changes</td>
+</tr>
+<tr class="even">
+<td>Performance</td>
+<td>Precision, recall, calibration, once labels mature</td>
+<td>Real quality, delayed</td>
+</tr>
+<tr class="odd">
+<td>Service health</td>
+<td>Latency percentiles, error and timeout rates</td>
+<td>The serving path itself</td>
+</tr>
+</tbody>
+</table>
+<p>Drift alerts are hints, not verdicts: inputs can move without harming the model, and performance can degrade with no visible drift. Tie monitoring to decisions, and keep lineage so an alert can be traced to a feature, then to its source.</p>
+</section>
+<section id="how-fresh-is-fresh-enough" class="level2">
+<h2 class="anchored" data-anchor-id="how-fresh-is-fresh-enough">How fresh is fresh enough?</h2>
+<p>Freshness is the main cost lever. Each step down this ladder is more expensive and more fragile:</p>
+<ol type="1">
+<li>Daily batch</li>
+<li>Hourly or micro-batch</li>
+<li>Streaming, minutes</li>
+<li>Streaming, seconds</li>
+<li>Computed at request time</li>
+</ol>
+<p>The practical question is: <strong>what changes if this feature is ten minutes older?</strong> You can often measure it. Replay a historical period with the feature artificially delayed and compare model performance. If the loss is small, you have saved a streaming pipeline. If it is large, you have the business case to build one.</p>
+</section>
+<section id="the-analytics-engineers-view-extended" class="level2">
+<h2 class="anchored" data-anchor-id="the-analytics-engineers-view-extended">The analytics engineer’s view, extended</h2>
+<p>Much carries over unchanged: grain, definitions, tests, lineage, ownership and documentation. What is new:</p>
+<ul>
+<li><strong>Latency becomes a contract.</strong> Serving has an SLO, not just a schedule.</li>
+<li><strong>State and ordering matter.</strong> Streaming computations remember and depend on event order.</li>
+<li><strong>Everything needs a version.</strong> Features, models and the pairing between them.</li>
+<li><strong>There are two stores.</strong> Offline for truth and history, online for speed, kept consistent.</li>
+<li><strong>Decisions create data.</strong> What the model chose shapes what you can learn next.</li>
+</ul>
+<p>Responsibilities usually divide like this, though every company draws the lines differently:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Typically owns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data engineering</td>
+<td>Ingestion, streams, the platform and stores</td>
+</tr>
+<tr class="even">
+<td>ML platform</td>
+<td>Feature store, model serving and registry tooling</td>
+</tr>
+<tr class="odd">
+<td>ML engineer</td>
+<td>Feature pipelines, serving integration, monitoring</td>
+</tr>
+<tr class="even">
+<td>Analytics engineer</td>
+<td>Batch features as tested, documented models; shared definitions</td>
+</tr>
+<tr class="odd">
+<td>Data scientist or analyst</td>
+<td>Feature ideas, evaluation, experiments, labels</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="failure-modes-to-recognise" class="level2">
+<h2 class="anchored" data-anchor-id="failure-modes-to-recognise">Failure modes to recognise</h2>
+<ul>
+<li><strong>Feature skew.</strong> Same name, different logic in training and serving.</li>
+<li><strong>Leakage hidden in a join.</strong> Offline results far better than production.</li>
+<li><strong>The stale default.</strong> A feature silently falls back to a default and nobody notices.</li>
+<li><strong>Streaming for its own sake.</strong> A real-time pipeline for a signal that daily batch would serve equally well.</li>
+<li><strong>No feature logging.</strong> Impossible to debug a decision or reproduce its inputs.</li>
+<li><strong>Label blindness.</strong> Evaluating on a period whose labels have not matured.</li>
+</ul>
+</section>
+<section id="what-to-do-on-monday" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-do-on-monday">What to do on Monday</h2>
+<ol type="1">
+<li>List the features your most important model uses, with the source and freshness of each.</li>
+<li>Find out whether training and serving compute each one from the same definition.</li>
+<li>Check that served feature values are logged alongside every decision.</li>
+<li>Run one parity check: pick an entity and a timestamp, and compare online and offline values.</li>
+<li>For your most expensive streaming feature, measure the cost of making it an hour older.</li>
+<li>Write down the latency budget and where it goes.</li>
+</ol>
+</section>
+<section id="the-takeaway" class="level2">
+<h2 class="anchored" data-anchor-id="the-takeaway">The takeaway</h2>
+<p>Real-time ML is the analytics engineering problem with a stopwatch and a feedback loop. Keep one definition per feature, make both clocks agree, log what you served, and spend freshness only where it buys decisions.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/joakft\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Joaquin Fernandez Tapia</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

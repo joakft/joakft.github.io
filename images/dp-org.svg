@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470">
+  <defs>
+    <marker id="up" markerWidth="10" markerHeight="10" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,6 L5,0 L10,6 z" fill="#7b8191"/>
+    </marker>
+  </defs>
+  <rect width="900" height="470" fill="#f4f5f8"/>
+  <g font-family="Menlo, Consolas, monospace" text-anchor="middle">
+    <!-- layers -->
+    <rect x="30" y="24" width="600" height="72" rx="10" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="330" y="55" font-size="15" font-weight="700" fill="#383a42">Business &amp; product teams</text>
+    <text x="330" y="77" font-size="12" fill="#7b8191">ask the questions · own the decisions</text>
+
+    <rect x="30" y="122" width="600" height="72" rx="10" fill="#e3ebfb" stroke="#3a6fe0" stroke-width="2"/>
+    <text x="330" y="153" font-size="15" font-weight="700" fill="#2b4fa8">Analytics · data science · decision science</text>
+    <text x="330" y="175" font-size="12" fill="#3a6fe0">YOU — SQL, Python, experiments, models, narrative</text>
+
+    <rect x="30" y="220" width="600" height="72" rx="10" fill="#f0f5fe" stroke="#9db8ee" stroke-width="1.5"/>
+    <text x="330" y="251" font-size="15" font-weight="700" fill="#2b4fa8">Analytics engineering</text>
+    <text x="330" y="273" font-size="12" fill="#5d7fcc">models · metrics · dbt — yours or next door</text>
+
+    <rect x="30" y="318" width="600" height="72" rx="10" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="330" y="349" font-size="15" font-weight="700" fill="#383a42">Data platform &amp; data engineering</text>
+    <text x="330" y="371" font-size="12" fill="#7b8191">ingestion · orchestration · warehouse / lakehouse · access</text>
+
+    <rect x="30" y="416" width="600" height="40" rx="10" fill="#fbfbfd" stroke="#cdd2dc"/>
+    <text x="330" y="441" font-size="13" fill="#7b8191">Software engineering — apps and services that emit the data</text>
+
+    <!-- side of the line -->
+    <rect x="16" y="122" width="4" height="170" rx="2" fill="#3a6fe0"/>
+    <text transform="translate(10,207) rotate(-90)" font-size="10" fill="#3a6fe0">analytics side</text>
+    <rect x="16" y="318" width="4" height="138" rx="2" fill="#a6adbb"/>
+    <text transform="translate(10,387) rotate(-90)" font-size="10" fill="#7b8191">platform side · given</text>
+    <!-- data flows up -->
+    <line x1="330" y1="414" x2="330" y2="392" stroke="#7b8191" stroke-width="2" marker-end="url(#up)"/>
+    <line x1="330" y1="316" x2="330" y2="294" stroke="#7b8191" stroke-width="2" marker-end="url(#up)"/>
+    <line x1="330" y1="218" x2="330" y2="196" stroke="#7b8191" stroke-width="2" marker-end="url(#up)"/>
+    <line x1="330" y1="120" x2="330" y2="98" stroke="#7b8191" stroke-width="2" marker-end="url(#up)"/>
+    <text x="352" y="408" font-size="11" fill="#7b8191" text-anchor="start">data</text>
+    <text x="352" y="310" font-size="11" fill="#7b8191" text-anchor="start">raw tables</text>
+    <text x="352" y="212" font-size="11" fill="#7b8191" text-anchor="start">trusted models</text>
+    <text x="352" y="114" font-size="11" fill="#7b8191" text-anchor="start">insight</text>
+
+    <!-- cross-cutting -->
+    <text x="765" y="104" font-size="12" fill="#7b8191">alongside everyone</text>
+    <rect x="660" y="122" width="210" height="64" rx="10" fill="#fbfbfd" stroke="#cdd2dc" stroke-dasharray="5 4"/>
+    <text x="765" y="150" font-size="12" font-weight="700" fill="#383a42">Cloud infra · SRE</text>
+    <text x="765" y="168" font-size="11" fill="#7b8191">FinOps</text>
+    <rect x="660" y="206" width="210" height="64" rx="10" fill="#fbfbfd" stroke="#cdd2dc" stroke-dasharray="5 4"/>
+    <text x="765" y="234" font-size="12" font-weight="700" fill="#383a42">Security · governance</text>
+    <text x="765" y="252" font-size="11" fill="#7b8191">access, PII, retention</text>
+    <rect x="660" y="290" width="210" height="64" rx="10" fill="#fbfbfd" stroke="#cdd2dc" stroke-dasharray="5 4"/>
+    <text x="765" y="318" font-size="12" font-weight="700" fill="#383a42">ML / experiment platform</text>
+    <text x="765" y="336" font-size="11" fill="#7b8191">if your company has one</text>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6fc"/><stop offset="1" stop-color="#dde6f5"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a6fe0" stop-opacity=".45"/><stop offset="1" stop-color="#3a6fe0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fast" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9db8ee"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#3a5082" fill-opacity=".16"/></pattern>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#243a78" flood-opacity=".22"/></filter>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <rect width="600" height="400" fill="url(#dots)"/>
+  <circle cx="468" cy="200" r="150" fill="url(#glow)"/>
+  <g font-family="Menlo, Consolas, monospace" text-anchor="middle">
+    <!-- slow batch curve -->
+    <path d="M34 120 C 96 66 156 176 218 122 S 338 70 392 138 C 412 162 426 178 436 190" fill="none" stroke="#a9b3c7" stroke-width="4" stroke-linecap="round"/>
+    <!-- fast stream curve -->
+    <path d="M34 282 q10 -34 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 C 300 282 372 262 436 212" fill="none" stroke="url(#fast)" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#2f5fd0"><circle cx="64" cy="282" r="4"/><circle cx="124" cy="282" r="4"/><circle cx="184" cy="282" r="4"/><circle cx="244" cy="282" r="4"/></g>
+    <g fill="#a9b3c7"><circle cx="150" cy="150" r="5"/><circle cx="300" cy="104" r="5"/></g>
+    <rect x="34" y="52" width="92" height="24" rx="12" fill="#ffffff" stroke="#cdd2dc"/>
+    <text x="80" y="68" font-size="11" fill="#7b8191">batch · hours</text>
+    <rect x="34" y="324" width="116" height="24" rx="12" fill="#ffffff" stroke="#3a6fe0"/>
+    <text x="92" y="340" font-size="11" fill="#2b4fa8">stream · seconds</text>
+    <!-- model node -->
+    <g filter="url(#sh)">
+      <circle cx="476" cy="200" r="52" fill="#ffffff" stroke="#3a6fe0" stroke-width="3"/>
+    </g>
+    <text x="476" y="198" font-size="14" font-weight="700" fill="#2b4fa8">model</text>
+    <text x="476" y="218" font-size="11" fill="#7b8191">&lt; 100 ms</text>
+  </g>
+</svg>

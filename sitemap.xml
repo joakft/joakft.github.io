@@ -1,16 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://joakft.github.io/projects/realtime-ml-data.html</loc>
+    <lastmod>2026-12-01T21:18:14.849Z</lastmod>
+  </url>
+  <url>
+    <loc>https://joakft.github.io/projects/experimentation-platform.html</loc>
+    <lastmod>2026-09-26T11:50:02.663Z</lastmod>
+  </url>
+  <url>
+    <loc>https://joakft.github.io/projects/data-meaning-layer.html</loc>
+    <lastmod>2026-12-01T21:18:14.846Z</lastmod>
+  </url>
+  <url>
+    <loc>https://joakft.github.io/projects/analytics-engineering-pipelines.html</loc>
+    <lastmod>2026-12-01T21:18:14.851Z</lastmod>
+  </url>
+  <url>
     <loc>https://joakft.github.io/posts/example-post.html</loc>
     <lastmod>2026-09-26T11:50:02.663Z</lastmod>
   </url>
   <url>
-    <loc>https://joakft.github.io/projects/optimal-stopping-control.html</loc>
-    <lastmod>2026-09-26T11:50:02.663Z</lastmod>
-  </url>
-  <url>
-    <loc>https://joakft.github.io/projects/causal-pricing.html</loc>
-    <lastmod>2026-09-26T11:50:02.663Z</lastmod>
+    <loc>https://joakft.github.io/index.html</loc>
+    <lastmod>2026-10-02T06:45:14.976Z</lastmod>
   </url>
   <url>
     <loc>https://joakft.github.io/blog.html</loc>
@@ -25,11 +37,15 @@
     <lastmod>2026-09-26T11:50:02.663Z</lastmod>
   </url>
   <url>
-    <loc>https://joakft.github.io/projects/experimentation-platform.html</loc>
+    <loc>https://joakft.github.io/projects/causal-pricing.html</loc>
     <lastmod>2026-09-26T11:50:02.663Z</lastmod>
   </url>
   <url>
-    <loc>https://joakft.github.io/index.html</loc>
-    <lastmod>2026-10-02T06:45:14.976Z</lastmod>
+    <loc>https://joakft.github.io/projects/data-platforms-for-analysts.html</loc>
+    <lastmod>2026-12-01T21:18:14.843Z</lastmod>
+  </url>
+  <url>
+    <loc>https://joakft.github.io/projects/optimal-stopping-control.html</loc>
+    <lastmod>2026-09-26T11:50:02.663Z</lastmod>
   </url>
 </urlset>

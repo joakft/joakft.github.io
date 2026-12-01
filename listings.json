@@ -8,6 +8,10 @@
   {
     "listing": "/projects.html",
     "items": [
+      "/projects/analytics-engineering-pipelines.html",
+      "/projects/data-meaning-layer.html",
+      "/projects/data-platforms-for-analysts.html",
+      "/projects/realtime-ml-data.html",
       "/projects/causal-pricing.html",
       "/projects/experimentation-platform.html",
       "/projects/optimal-stopping-control.html"

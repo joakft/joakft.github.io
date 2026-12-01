@@ -1,101 +1,115 @@
 [
   {
-    "objectID": "posts/example-post.html",
-    "href": "posts/example-post.html",
-    "title": "A quick note on variance reduction",
+    "objectID": "projects/realtime-ml-data.html",
+    "href": "projects/realtime-ml-data.html",
+    "title": "Real-time ML data: features, serving and consistency",
     "section": "",
-    "text": "Replace with your real content. Blog posts stay plain — no listing image, no forced structure — this is the low-effort outlet, the Projects & Articles page is where the polished work lives.\nJust write. Keep it short. Link out to a project page or a paper if it grew into something bigger."
+    "text": "An analytics pipeline is judged on whether a number is right tomorrow morning. A machine-learning system is judged on whether a prediction is right in the next hundred milliseconds, and also on whether that prediction could be reproduced on last month’s data to train the next model. The ingredients are the same as in the rest of this series: definitions, layers, ownership, trust. What changes is that there are two clocks and one definition.\nThis article is the machine-learning engineering view of the problem. It follows the platform map, the meaning layer and the analytics engineering view, and reuses their vocabulary.\nThe short version: most real-time ML failures are not model failures. They are the same feature computed two different ways, at two different times."
   },
   {
-    "objectID": "projects/optimal-stopping-control.html",
-    "href": "projects/optimal-stopping-control.html",
-    "title": "Optimal Stopping in Stochastic Control",
-    "section": "",
-    "text": "Replace this with your real write-up. Suggested shape below."
+    "objectID": "projects/realtime-ml-data.html#what-ml-adds-to-the-data-problem",
+    "href": "projects/realtime-ml-data.html#what-ml-adds-to-the-data-problem",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "What ML adds to the data problem",
+    "text": "What ML adds to the data problem\nA model creates three data demands that an ordinary analytics table does not:\n\nTraining needs large volumes of history, reconstructed as it looked at the time of each decision.\nServing needs a small amount of current data for one entity, fast.\nFeedback needs a record of what the model saw and did, joined later to what actually happened.\n\n\n\n\n\n\n\n\n\n\nBatch (training, scoring)\nReal time (serving)\n\n\n\n\nLatency\nMinutes to hours\nMilliseconds to seconds\n\n\nData per request\nMillions of rows\nA handful of keys\n\n\nCorrectness\nPoint-in-time correct history\nFresh, available, consistent with training\n\n\nTypical failure\nLeakage from future data\nMissing, stale or differently computed features\n\n\nTypical tooling\nWarehouse, Spark, dbt\nStreams, key-value stores, APIs"
   },
   {
-    "objectID": "projects/optimal-stopping-control.html#the-problem",
-    "href": "projects/optimal-stopping-control.html#the-problem",
-    "title": "Optimal Stopping in Stochastic Control",
-    "section": "The problem",
-    "text": "The problem\nOne or two paragraphs: what decision are you modeling as a stopping problem (e.g. when to exercise an option, when to stop an experiment, when to intervene on a degrading system)?"
+    "objectID": "projects/realtime-ml-data.html#two-paths-one-definition",
+    "href": "projects/realtime-ml-data.html#two-paths-one-definition",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Two paths, one definition",
+    "text": "Two paths, one definition\nThe architecture most teams converge on has two paths that share a registry of feature definitions.\n\n\n\n\n\nThe batch path computes features from warehouse history, stores them for training and, where needed, materializes the latest values into an online store. The real-time path processes events as they arrive, keeps those features fresh, and serves them to the model. Both paths log what was served and what happened next, and that log becomes training data.\nEverything else in this article is about keeping those two paths from drifting apart."
   },
   {
-    "objectID": "projects/optimal-stopping-control.html#the-core-idea",
-    "href": "projects/optimal-stopping-control.html#the-core-idea",
-    "title": "Optimal Stopping in Stochastic Control",
-    "section": "The core idea",
-    "text": "The core idea\nIntroduce the key mathematical object (Snell envelope, value function, free boundary) with one clear diagram — the illustration above is a placeholder for that."
+    "objectID": "projects/realtime-ml-data.html#features-precisely",
+    "href": "projects/realtime-ml-data.html#features-precisely",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Features, precisely",
+    "text": "Features, precisely\nA feature is a value about an entity (a card, a user, a merchant) at a point in time, computed by a defined rule over a window. Each of those four words is a place where definitions go wrong. By freshness, features come in three kinds:\n\n\n\n\n\n\n\n\n\nKind\nComputed\nExample\nCost and complexity\n\n\n\n\nBatch\nOn a schedule, from the warehouse\nAverage spend over 30 days\nLow: it is analytics engineering\n\n\nStreaming\nContinuously, as events arrive\nTransactions in the last 10 minutes\nHigh: state, ordering, late data\n\n\nRequest-time (on demand)\nInside the request itself\nThis amount divided by the customer’s average\nLow latency cost, but logic runs in the serving path\n\n\n\nMost useful systems mix all three. The skill is deciding which signals genuinely need to be fresh, which is covered below."
   },
   {
-    "objectID": "projects/optimal-stopping-control.html#why-it-matters-in-practice",
-    "href": "projects/optimal-stopping-control.html#why-it-matters-in-practice",
-    "title": "Optimal Stopping in Stochastic Control",
-    "section": "Why it matters in practice",
-    "text": "Why it matters in practice\nConnect back to a real decision you or a team actually had to make."
+    "objectID": "projects/realtime-ml-data.html#feature-stores-and-registries",
+    "href": "projects/realtime-ml-data.html#feature-stores-and-registries",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Feature stores and registries",
+    "text": "Feature stores and registries\nA feature store is less mysterious than it sounds. It is four pieces:\n\nAn offline store: your warehouse or lakehouse, holding feature history for training.\nAn online store: a low-latency key-value database (Redis, DynamoDB, Cassandra, Bigtable and similar) holding the latest values per entity.\nA registry: the catalog of feature definitions, owners, versions and lineage.\nA serving and materialization layer that moves values between them and answers lookups.\n\nExamples include Feast (open source), Tecton, Hopsworks, and the feature stores built into Databricks, Snowflake, SageMaker and Vertex AI.\nHow it relates to what you already know. The registry is a catalog for features, with the same questions: who owns this, what does it mean, where does it come from, who depends on it. Lineage should run from raw data through features and models to decisions. Governance applies too: a feature built from personal data inherits its restrictions.\nDo you need one? Not at first. A table of precomputed features, a nightly job and a key-value cache can carry a single model a long way. A feature store earns its keep when several models share features, when training and serving have already diverged, or when more than one team computes the same signal."
   },
   {
-    "objectID": "projects/optimal-stopping-control.html#further-reading",
-    "href": "projects/optimal-stopping-control.html#further-reading",
-    "title": "Optimal Stopping in Stochastic Control",
-    "section": "Further reading",
-    "text": "Further reading\n\nReplace: link to the full PDF / paper / notes"
+    "objectID": "projects/realtime-ml-data.html#point-in-time-correctness-and-skew",
+    "href": "projects/realtime-ml-data.html#point-in-time-correctness-and-skew",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Point-in-time correctness and skew",
+    "text": "Point-in-time correctness and skew\nTwo problems account for most quiet failures.\nLeakage. A training example for a decision made on 1 March must only use information available on 1 March. A join that picks up the customer’s current 30-day average gives the model a view of the future, and offline metrics look wonderful until production.\nTraining-serving skew. The feature the model trained on and the feature it receives in production differ, because of different code, different data sources, different time zones or different null handling.\nThe remedy for leakage is a point-in-time (as-of) join: for each labeled event, take the latest feature value that was valid at or before its timestamp.\n-- training set: features as they were known when each decision was made\nselect l.transaction_id, l.label, f.txn_count_30d, f.avg_amount_30d\nfrom labels l\njoin feature_history f\n  on f.card_id = l.card_id\n and f.valid_from &lt;= l.event_ts\nqualify row_number() over (\n  partition by l.transaction_id\n  order by f.valid_from desc\n) = 1;\nSome engines (Snowflake and DuckDB, for example) offer a native ASOF JOIN; the idea is the same. Feature stores package this as “get historical features”."
   },
   {
-    "objectID": "projects/causal-pricing.html",
-    "href": "projects/causal-pricing.html",
-    "title": "Causal Inference for Pricing Decisions",
-    "section": "",
-    "text": "Replace this with your real write-up. Suggested shape below."
+    "objectID": "projects/realtime-ml-data.html#real-time-transformation",
+    "href": "projects/realtime-ml-data.html#real-time-transformation",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Real-time transformation",
+    "text": "Real-time transformation\nStreaming turns events into fresh features. A typical path is application events into a log (Kafka or a cloud equivalent), through a processor (Flink, Spark Structured Streaming, Kafka Streams), into an online store.\nThe concepts that matter most, and how they show up as symptoms:\n\n\n\n\n\n\n\n\nConcept\nWhat it means\nSymptom when ignored\n\n\n\n\nEvent time vs processing time\nWhen it happened vs when you saw it\nCounts shift when traffic is delayed\n\n\nWindows\nTumbling, sliding or session grouping of events\nA “last 10 minutes” feature that is really “since the last tick”\n\n\nWatermarks and late data\nHow long to wait for stragglers\nFeatures that change after being served\n\n\nState\nWhat the processor remembers between events\nSlow restarts, memory blowups\n\n\nDelivery semantics\nAt-least-once vs exactly-once\nDouble-counted events unless writes are idempotent\n\n\nReplay\nReprocessing history from the log\nBackfills that disagree with live values\n\n\n\nAim for processing that is idempotent and keyed: replaying the same events must produce the same state, and one entity’s events must be handled in order."
   },
   {
-    "objectID": "projects/causal-pricing.html#the-problem",
-    "href": "projects/causal-pricing.html#the-problem",
-    "title": "Causal Inference for Pricing Decisions",
-    "section": "The problem",
-    "text": "The problem\nThe naive correlation everyone gets tempted by (e.g. “higher prices, higher revenue”) and why it’s confounded."
+    "objectID": "projects/realtime-ml-data.html#model-serving-and-data-fetching",
+    "href": "projects/realtime-ml-data.html#model-serving-and-data-fetching",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Model serving and data fetching",
+    "text": "Model serving and data fetching\nModes of serving.\n\n\n\n\n\n\n\n\nMode\nHow it works\nUse when\n\n\n\n\nBatch scoring\nA job scores a table on a schedule\nDaily churn lists, recommendations refreshed overnight\n\n\nOnline (real time)\nAn API scores one request\nFraud, ranking, pricing at the moment of decision\n\n\nStreaming inference\nScores events inside the stream\nContinuous monitoring, alerting\n\n\nEdge or embedded\nThe model ships with the application\nNo network round trip allowed\n\n\n\nOnline serving runs on platforms such as SageMaker, Vertex AI, Databricks Model Serving, KServe, BentoML or Triton, with a model registry (MLflow is common) tracking versions.\nThe latency budget. A real-time decision has a total budget, say 100 ms, split among network, feature fetching, the model and post-processing. Feature fetching is often the largest controllable piece, so design it deliberately:\n\nPrefer a single batched key lookup over many sequential ones.\nPrecompute what you can; compute at request time only what must use request data.\nSet timeouts, and decide what the model does when a feature is missing: a sensible default plus a “was missing” indicator is usually better than failing the request.\nWatch the 99th percentile, not the average. Fraud and payments are judged on the tail.\n\nRolling out models. Shadow a new model beside the old one, then canary it, then experiment on it. Model A/B tests are ordinary experiments with extra care about logging which version made each decision."
   },
   {
-    "objectID": "projects/causal-pricing.html#the-core-idea",
-    "href": "projects/causal-pricing.html#the-core-idea",
-    "title": "Causal Inference for Pricing Decisions",
-    "section": "The core idea",
-    "text": "The core idea\nThe DAG above: identify the confounder, pick the identification strategy (instrument, matching, diff-in-diff, whatever you actually used)."
+    "objectID": "projects/realtime-ml-data.html#a-fraud-pipeline-end-to-end",
+    "href": "projects/realtime-ml-data.html#a-fraud-pipeline-end-to-end",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "A fraud pipeline, end to end",
+    "text": "A fraud pipeline, end to end\nFraud is the clearest case because it needs both fresh signals and long memory.\n\n\n\n\n\n\nA card payment arrives at the gateway with request data: amount, merchant, device.\nThe API fetches features from the online store: profile features computed in batch (30-day average spend) and velocity features computed by the stream (transactions in the last 10 minutes).\nRequest-time features are derived in place, for example this amount against the customer’s average.\nRules and a model score the transaction, with a pinned model version.\nThe system approves, sends to review or declines, all inside the budget.\nEverything is logged: the exact feature values served, the score, the decision and the model version.\nLabels arrive late. Chargebacks and analyst reviews take days or weeks to confirm what was fraud.\nRetraining joins labels back to the logged features and evaluates on a held-out later period.\n\nTwo details trip teams up. Labels are delayed and incomplete, so recent data has fewer confirmed frauds and looks safer than it is; use a maturation window before treating a period as final. And the model’s own decisions change the data it sees later: transactions it declined never produce a chargeback label."
   },
   {
-    "objectID": "projects/causal-pricing.html#why-it-matters-in-practice",
-    "href": "projects/causal-pricing.html#why-it-matters-in-practice",
-    "title": "Causal Inference for Pricing Decisions",
-    "section": "Why it matters in practice",
-    "text": "Why it matters in practice\nWhat decision this changed, and what it would have cost to get wrong."
+    "objectID": "projects/realtime-ml-data.html#batch-and-real-time-consistency",
+    "href": "projects/realtime-ml-data.html#batch-and-real-time-consistency",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Batch and real-time consistency",
+    "text": "Batch and real-time consistency\nThis is the central problem. Four approaches, each with a cost:\n\n\n\n\n\n\n\n\n\nApproach\nHow it works\nStrength\nRisk\n\n\n\n\nDual implementation\nSQL for batch, streaming code for real time\nEach path uses native tools\nTwo implementations drift; skew by design\n\n\nSingle definition, two executions\nOne feature definition compiled to batch and streaming\nConsistent logic\nConstrains what you can express\n\n\nStreaming first (kappa)\nThe stream is the source; backfill by replaying the log\nOne code path\nReplay is hard at scale; needs long retention\n\n\nLog and wait\nRecord the exact features served; train on the logs\nTraining matches serving exactly\nSlow to accumulate; new features have no history\n\n\n\nMany teams use the last approach for ground truth and one of the others to bootstrap new features. Whichever you choose, add tests:\n\nParity checks. For a sample of entities and timestamps, compare the online value with the offline value recomputed for the same moment, and alert when they diverge beyond a tolerance.\nFreshness checks. Compare the age of served values against the promised freshness.\nNull and default rates. A sudden rise in served defaults means a feature stopped arriving.\n\nThe older “lambda architecture” (separate batch and speed layers merged at query time) is the dual-implementation pattern with a name. Its lasting lesson is the cost of maintaining two code paths."
   },
   {
-    "objectID": "projects/causal-pricing.html#further-reading",
-    "href": "projects/causal-pricing.html#further-reading",
-    "title": "Causal Inference for Pricing Decisions",
-    "section": "Further reading",
-    "text": "Further reading\n\nReplace: link to the full PDF / paper / notes"
+    "objectID": "projects/realtime-ml-data.html#feedback-labels-and-monitoring",
+    "href": "projects/realtime-ml-data.html#feedback-labels-and-monitoring",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Feedback, labels and monitoring",
+    "text": "Feedback, labels and monitoring\nA model in production needs monitoring at several levels:\n\n\n\n\n\n\n\n\nWhat to watch\nExample signal\nCatches\n\n\n\n\nData quality\nMissing rate, range checks, staleness per feature\nBroken pipelines before the model suffers\n\n\nData drift\nDistribution of inputs against training\nThe world changing\n\n\nPrediction drift\nDistribution of scores\nSilent upstream changes\n\n\nPerformance\nPrecision, recall, calibration, once labels mature\nReal quality, delayed\n\n\nService health\nLatency percentiles, error and timeout rates\nThe serving path itself\n\n\n\nDrift alerts are hints, not verdicts: inputs can move without harming the model, and performance can degrade with no visible drift. Tie monitoring to decisions, and keep lineage so an alert can be traced to a feature, then to its source."
   },
   {
-    "objectID": "blog.html",
-    "href": "blog.html",
-    "title": "Blog",
-    "section": "",
-    "text": "A quick note on variance reduction\n\n\nA short, informal note — not a full article, just something worth writing down.\n\n\n\n\n\nApr 2, 2026\n\n\n\n\n\nNo matching items"
+    "objectID": "projects/realtime-ml-data.html#how-fresh-is-fresh-enough",
+    "href": "projects/realtime-ml-data.html#how-fresh-is-fresh-enough",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "How fresh is fresh enough?",
+    "text": "How fresh is fresh enough?\nFreshness is the main cost lever. Each step down this ladder is more expensive and more fragile:\n\nDaily batch\nHourly or micro-batch\nStreaming, minutes\nStreaming, seconds\nComputed at request time\n\nThe practical question is: what changes if this feature is ten minutes older? You can often measure it. Replay a historical period with the feature artificially delayed and compare model performance. If the loss is small, you have saved a streaming pipeline. If it is large, you have the business case to build one."
   },
   {
-    "objectID": "links.html",
-    "href": "links.html",
-    "title": "Links",
-    "section": "",
-    "text": "Publications\n\n\nOptimal portfolio liquidation with limit orders  Stochastic control approach to execution under market impact and timing risk.\nStatistical modeling of Vickrey auctions and applications to automated bidding strategies  Applied to real-time bidding and programmatic advertising.\nDealing with the inventory risk: a solution to the market making problem  Peer-reviewed; joint work from the Kepler Cheuvreux / HSBC research period.\nAn analytical solution to the budget-pacing problem in programmatic advertising  Foundational framework for ROI-vs-spend optimization in ad-tech.\n\n\n(Links to full papers coming soon — ask if you’d like a copy in the meantime.)\n\n\nElsewhere\n\nLinkedIn\nGitHub\nEmail"
+    "objectID": "projects/realtime-ml-data.html#the-analytics-engineers-view-extended",
+    "href": "projects/realtime-ml-data.html#the-analytics-engineers-view-extended",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "The analytics engineer’s view, extended",
+    "text": "The analytics engineer’s view, extended\nMuch carries over unchanged: grain, definitions, tests, lineage, ownership and documentation. What is new:\n\nLatency becomes a contract. Serving has an SLO, not just a schedule.\nState and ordering matter. Streaming computations remember and depend on event order.\nEverything needs a version. Features, models and the pairing between them.\nThere are two stores. Offline for truth and history, online for speed, kept consistent.\nDecisions create data. What the model chose shapes what you can learn next.\n\nResponsibilities usually divide like this, though every company draws the lines differently:\n\n\n\n\n\n\n\nRole\nTypically owns\n\n\n\n\nData engineering\nIngestion, streams, the platform and stores\n\n\nML platform\nFeature store, model serving and registry tooling\n\n\nML engineer\nFeature pipelines, serving integration, monitoring\n\n\nAnalytics engineer\nBatch features as tested, documented models; shared definitions\n\n\nData scientist or analyst\nFeature ideas, evaluation, experiments, labels"
   },
   {
-    "objectID": "projects.html",
-    "href": "projects.html",
-    "title": "Projects & Articles",
-    "section": "",
-    "text": "Causal Inference for Pricing Decisions\n\n\nSeparating correlation from what a price change actually does to demand.\n\n\n\ncausal-inference\n\nmodeling\n\n\n\n\nMar 10, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nDesigning an Experimentation Platform\n\n\nSequential testing, guardrail metrics, and where most A/B pipelines quietly lie to you.\n\n\n\nexperimentation\n\ncausal-inference\n\n\n\n\nFeb 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nOptimal Stopping in Stochastic Control\n\n\nWhen to act under uncertainty, and how to prove it’s the right time.\n\n\n\nstochastic-control\n\noptimization\n\n\n\n\nJan 15, 2026\n\n\n\n\n\n\nNo matching items"
+    "objectID": "projects/realtime-ml-data.html#failure-modes-to-recognise",
+    "href": "projects/realtime-ml-data.html#failure-modes-to-recognise",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "Failure modes to recognise",
+    "text": "Failure modes to recognise\n\nFeature skew. Same name, different logic in training and serving.\nLeakage hidden in a join. Offline results far better than production.\nThe stale default. A feature silently falls back to a default and nobody notices.\nStreaming for its own sake. A real-time pipeline for a signal that daily batch would serve equally well.\nNo feature logging. Impossible to debug a decision or reproduce its inputs.\nLabel blindness. Evaluating on a period whose labels have not matured."
+  },
+  {
+    "objectID": "projects/realtime-ml-data.html#what-to-do-on-monday",
+    "href": "projects/realtime-ml-data.html#what-to-do-on-monday",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "What to do on Monday",
+    "text": "What to do on Monday\n\nList the features your most important model uses, with the source and freshness of each.\nFind out whether training and serving compute each one from the same definition.\nCheck that served feature values are logged alongside every decision.\nRun one parity check: pick an entity and a timestamp, and compare online and offline values.\nFor your most expensive streaming feature, measure the cost of making it an hour older.\nWrite down the latency budget and where it goes."
+  },
+  {
+    "objectID": "projects/realtime-ml-data.html#the-takeaway",
+    "href": "projects/realtime-ml-data.html#the-takeaway",
+    "title": "Real-time ML data: features, serving and consistency",
+    "section": "The takeaway",
+    "text": "The takeaway\nReal-time ML is the analytics engineering problem with a stopwatch and a feedback loop. Keep one definition per feature, make both clocks agree, log what you served, and spend freshness only where it buys decisions."
   },
   {
     "objectID": "projects/experimentation-platform.html",
@@ -133,6 +147,209 @@
     "text": "Further reading\n\nReplace: link to the full PDF / paper / notes"
   },
   {
+    "objectID": "projects/data-meaning-layer.html",
+    "href": "projects/data-meaning-layer.html",
+    "title": "The meaning layer of a data platform",
+    "section": "",
+    "text": "Platform engineers move and store data. A second set of ideas decides whether that data can be trusted and used: what a number means, who is allowed to see it, who is responsible when it is wrong, and how all of that is divided between teams. Governance, semantic layers, the medallion pattern, data products and data mesh all live there.\nThey are easy to find confusing. They come from different eras and different vendors, they overlap, and each is described as both a technology and an organizational idea. This article sorts them by the question each answers, says where each lives relative to the platform, and spells out what each asks of someone whose job is analysis, science or decisions. It is the companion to what an analyst actually needs to know about data platforms.\nThe short version: these ideas are mostly decisions about definitions and people, and the platform is where they are enforced. Your job is to be a sharp user of them and, in a few places, an owner."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#two-questions-behind-the-jargon",
+    "href": "projects/data-meaning-layer.html#two-questions-behind-the-jargon",
+    "title": "The meaning layer of a data platform",
+    "section": "Two questions behind the jargon",
+    "text": "Two questions behind the jargon\nAlmost every term answers one of two questions:\n\nWhat does this data mean, and can I rely on it? Medallion layers, semantic layers, data products and contracts, catalogs and lineage.\nWho may do what with it, and who answers for it? Governance, ownership, data mesh.\n\nThe first is about meaning. The second is about rules and responsibility. A platform can host and enforce both, but it cannot decide either: a warehouse does not know what an active customer is, or whether marketing may see email addresses.\nThat also answers the usual confusion about whether these things live inside or outside the platform. The decisions live outside it, in the organization and in the analytics layer. The enforcement lives inside it, in access controls, tests and tooling. When someone says “we need governance”, the useful follow-up is always: who decides, and where is it enforced?"
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#a-map-where-each-idea-lives",
+    "href": "projects/data-meaning-layer.html#a-map-where-each-idea-lives",
+    "title": "The meaning layer of a data platform",
+    "section": "A map: where each idea lives",
+    "text": "A map: where each idea lives\nThe diagram shows the usual flow from sources to consumers, who typically owns each stretch, and the rails that cut across all of it.\n\n\n\n\n\nThe same information as a table, with the column that matters most for you last:\n\n\n\n\n\n\n\n\n\n\nIdea\nThe question it answers\nDecided by\nLives in\nYour part\n\n\n\n\nMedallion layers\nHow does raw data become usable?\nData engineering and analytics engineering\nThe warehouse or lakehouse, and the transformation code\nQuery the right layer; own gold models if you are on the analytics side\n\n\nSemantic layer\nWhat does this metric mean, everywhere?\nMetric owners in analytics, finance and product\nA definition layer on top of gold tables\nDefine, review and validate metrics\n\n\nData products and contracts\nWhat can I rely on from this dataset?\nThe producing team, with its consumers\nA contract in code, between producer and consumer\nSay what you need, review changes, add tests\n\n\nCatalog, lineage, observability\nWhere does this come from, and is it healthy?\nThe platform team picks tools; everyone fills them\nPlatform tooling\nUse it daily, write descriptions, certify datasets\n\n\nGovernance\nWho may do what, and who answers for it?\nSecurity, legal, privacy and data leadership\nPolicy in the organization, enforcement in the platform\nRequest access properly, handle personal data correctly\n\n\nData mesh\nWho owns which data?\nCompany leadership\nThe org chart, supported by a self-serve platform\nPossibly sit in a domain team and own its data products\n\n\n\nRead the “decided by” column: it is almost entirely people. That is where most of the difficulty is."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#the-medallion-pattern-layers-of-trust",
+    "href": "projects/data-meaning-layer.html#the-medallion-pattern-layers-of-trust",
+    "title": "The meaning layer of a data platform",
+    "section": "The medallion pattern: layers of trust",
+    "text": "The medallion pattern: layers of trust\nThe medallion pattern organizes data into layers that get progressively more refined. The names bronze, silver and gold were popularised by Databricks, but the idea is older and widespread: dbt projects use staging, intermediate and marts for the same job, and plenty of companies say raw, core and curated. The names are not a standard. Learn your company’s.\n\nBronze is data as it landed: append-only, with duplicates and late events, with its history preserved. No business logic.\nSilver is cleaned and conformed: typed, deduplicated, standard keys, sensitive fields handled. Still close to the source, but trustworthy at row level.\nGold is built for use: business definitions applied, stable names, aggregates and marts that answer common questions.\n\nHere is one order event moving through the layers:\n\n\n\n\n\n\n\n\nLayer\nWhat an order looks like\nTypical rules\n\n\n\n\nBronze\nJSON events exactly as received, duplicates and late updates included\nAppend only, keep everything, no business logic\n\n\nSilver\nOne row per order, typed, deduplicated, currency normalized\nQuality checks, standard keys, documented columns\n\n\nGold\nDaily net revenue per market, refunds netted\nBusiness definitions, stable names, owned and tested\n\n\n\nThe silver step is often a few lines of SQL. In warehouses that support QUALIFY, deduplication looks like this:\n-- silver: one row per order, the latest version wins\ncreate or replace table silver.orders as\nselect *\nfrom bronze.order_events\nqualify row_number() over (\n  partition by order_id\n  order by updated_at desc\n) = 1;\nWho owns what. Bronze and most of silver usually belong to data engineering. Gold belongs to analytics engineering or, in a mesh, to the business domain. The handover between silver and gold is the line that matters for you, and it is blurrier than the diagram suggests.\nWhich layer to query. Default to gold. Go to silver when gold dropped detail you need, for example row-level data for an experiment analysis. Go to bronze to investigate a discrepancy, not to build recurring analyses. If you need bronze regularly, something is missing upstream and the right move is to ask for it.\nThe failure mode. Layers become labels when every team builds its own “gold” straight from bronze. The pattern only helps when each layer has an owner, a contract with the next layer and tests that run."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#the-semantic-layer-one-definition-many-consumers",
+    "href": "projects/data-meaning-layer.html#the-semantic-layer-one-definition-many-consumers",
+    "title": "The meaning layer of a data platform",
+    "section": "The semantic layer: one definition, many consumers",
+    "text": "The semantic layer: one definition, many consumers\nEvery company has a version of this meeting: three dashboards show three different revenue figures, and everyone is technically right. A semantic layer (also called a metrics layer) exists to end it. It is a place where business concepts are defined once, as code, and every consumer asks it for the metric instead of re-implementing it.\nA definition states more than a formula. Here is an illustrative one, not the syntax of any particular tool:\nmetric: net_revenue\ndescription: Revenue from completed orders, net of refunds.\nowner: finance-analytics\nsource: gold.orders_daily\nexpression: sum(gross_amount) - sum(refund_amount)\ntime_dimension: order_date        # event time, UTC\ndimensions: [market, channel, platform]\nfilters: [is_test_order = false]\ncaveats:\n  - Refunds are booked on the refund date, not the order date.\nIt sits between the gold tables and the tools that read them: BI products, notebooks, APIs and, increasingly, AI assistants that answer questions in natural language. Those assistants tend to be more reliable when they query defined metrics than when they guess joins and filters from table names.\nWhere it lives. It is hosted on the platform, but it is analytics work. Implementations include the dbt Semantic Layer (MetricFlow), Cube, LookML in Looker and AtScale, and warehouse vendors are adding native versions. It differs from a dbt model: a model builds a table; a semantic layer defines how to query tables.\nYour part. This is one of the places an analyst should own things. A good definition names an owner, the formula, the grain, the time semantics (event time or processing time), the filters, the known caveats, and how it was validated against a source of truth.\nLimits to know.\n\nIt does not fix a wrong grain or a bad join; it makes them consistent everywhere.\nRatios and distinct counts are not additive, so a metric defined for one slice cannot just be summed across slices.\nExperiment analysis usually needs row-level data, not pre-aggregated metrics, so the semantic layer complements it rather than replacing it.\nA semantic layer that lives inside one BI tool locks the definitions to that tool."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#data-products-and-data-contracts",
+    "href": "projects/data-meaning-layer.html#data-products-and-data-contracts",
+    "title": "The meaning layer of a data platform",
+    "section": "Data products and data contracts",
+    "text": "Data products and data contracts\nA data product is a dataset treated like software someone depends on: it has an owner, documentation, a promised freshness and quality, a versioned interface and a way to be found. A data contract is the written agreement behind it, between the team that produces data and the teams that consume it.\nContracts matter most at the first boundary, where application events leave the product and enter the data platform. Without one, a developer renames a field, nobody is told, and last month’s experiment dashboard quietly breaks. An illustrative contract for one event:\nevent: order_completed\nowner: checkout-team\nversion: 3\nfields:\n  order_id:    {type: string, required: true}\n  amount:      {type: decimal, unit: EUR, required: true}\n  user_id:     {type: string, pii: pseudonymous}\n  occurred_at: {type: timestamp, tz: UTC}\ndelivery:\n  freshness: 15 minutes\n  completeness: \"&gt;= 99.5% of orders\"\nbreaking_changes: announce 30 days ahead\nWhere it lives. At the boundary between producers (software engineering) and consumers (analytics), kept as code and checked automatically: schema validation at ingestion, tests in the pipeline, a review step when a contract changes.\nYour part. Say what you need, ideally before the event exists. Experimentation is the clearest case: assignment and exposure events need a precise definition, because every treatment effect estimate depends on them. Review proposed changes, and add tests for the properties your analyses rely on."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#catalogs-lineage-and-observability",
+    "href": "projects/data-meaning-layer.html#catalogs-lineage-and-observability",
+    "title": "The meaning layer of a data platform",
+    "section": "Catalogs, lineage and observability",
+    "text": "Catalogs, lineage and observability\nThree tools answer three questions you ask every week:\n\n\n\n\n\n\n\n\n\nQuestion\nTool\nExamples\nYour move\n\n\n\n\nWhere is this data and what does it mean?\nData catalog\nDataHub, Collibra, Atlan, Unity Catalog, dbt docs\nSearch first; write descriptions for what you build\n\n\nWhat does this depend on, and what depends on it?\nLineage\nUsually part of the catalog or the transformation tool\nCheck it before changing or retiring anything\n\n\nIs it healthy right now?\nObservability\nFreshness, volume and schema checks, alerting\nKnow which datasets your decisions depend on and whether they are monitored\n\n\n\nThe tools are platform choices, but they are only as good as the people filling them. A catalog nobody updates is worse than none, because it looks authoritative."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#governance-rules-enforcement-and-people",
+    "href": "projects/data-meaning-layer.html#governance-rules-enforcement-and-people",
+    "title": "The meaning layer of a data platform",
+    "section": "Governance: rules, enforcement and people",
+    "text": "Governance: rules, enforcement and people\nGovernance is the set of rules, owners and processes that decide who may use which data, for what purpose, and who is accountable for its quality. It has three parts, and confusing them is the main reason it feels opaque:\n\nPolicy is decided by the organization: security, legal, privacy and data leadership. It says what is allowed. Typical elements are data classification (public, internal, confidential, personal), retention periods, and purpose limits.\nEnforcement is done by the platform: role-based access, row and column security, masking, tags, audit logs, automated retention. This is the part you see as “I cannot query that table”.\nStewardship is done by people: named owners for datasets and definitions who approve access, answer questions and fix problems.\n\nPersonal data in practice. Privacy regulation, such as GDPR in the EU and LGPD in Brazil, shapes much of this. The ideas that affect analysts are consistent: collect and keep only what you need, use data for the purpose it was collected for, delete it when the retention period ends, and honour requests from individuals. Two points are worth remembering. Pseudonymised data, such as hashed user ids, is still personal data under GDPR; only data that cannot reasonably be tied back to a person is anonymous. And copies count: a personal-data column pasted into a sandbox table is a new place that has to be governed.\nWhat to do day to day.\n\nRequest access through the proper channel and state the purpose.\nPrefer masked or aggregated views over raw personal data.\nDo not export or copy personal data to places the platform cannot see.\nKnow the retention rules for the datasets you use.\nDocument the source and owner of what you publish.\n\nGood governance is felt as speed with safety: access requests resolved in hours, sensitive columns tagged automatically, clear owners. Bad governance is felt as a queue and a shared drive of exceptions. If yours is the second kind, the useful move is to propose small, automatable rules, not to route around them."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#data-mesh-who-owns-the-data",
+    "href": "projects/data-meaning-layer.html#data-mesh-who-owns-the-data",
+    "title": "The meaning layer of a data platform",
+    "section": "Data mesh: who owns the data",
+    "text": "Data mesh: who owns the data\nData mesh is an organizational idea, introduced around 2019 by Zhamak Dehghani, for companies where a single central data team had become a bottleneck. It rests on four principles: domain teams own their data, data is treated as a product, a self-serve platform makes that practical, and governance is federated rather than central.\n\n\n\n\n\nThree common setups, in rough order of how much ownership is spread out:\n\nCentralized. One data team builds everything. Standards are consistent, but every request joins a queue.\nHub and spoke. A central platform team sets tools and standards, and analysts are embedded in business domains. This is the most common arrangement in practice.\nMesh. Domains own and publish their own data products on a shared self-serve platform, under common rules.\n\nWhat it changes for you. You may sit inside a domain team and own its data products, including their quality and documentation. The central platform team moves from building pipelines to providing tools. Cross-domain questions get harder, because the pieces are owned separately and need shared definitions of things like customer and product.\nHonest caveats. Mesh is an organizational decision, not a technology you can buy. It needs a mature platform and strong shared standards, or it produces duplicated work and uneven quality. Few companies adopt all four principles; many adopt parts, such as domain-owned models and contracts, and call it a mesh. When someone says “we are moving to a mesh”, ask which of the four principles they mean, and what happens to cross-domain metrics."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#how-one-number-travels",
+    "href": "projects/data-meaning-layer.html#how-one-number-travels",
+    "title": "The meaning layer of a data platform",
+    "section": "How one number travels",
+    "text": "How one number travels\nTake a single figure, net revenue per active user, and follow it through everything above.\n\nThe app emits an order_completed event under a contract owned by the checkout team.\nIngestion lands the raw events in bronze, history intact.\nPipelines clean, deduplicate and mask personal fields into silver, following governance rules for personal data.\nThe domain team, under a mesh or hub-and-spoke model, builds gold daily tables and owns their tests.\nThe semantic layer defines net_revenue and active_user once, with owners.\nA dashboard, a notebook and an experiment readout all ask the semantic layer for the metric.\nLineage records the whole path, the catalog describes it, and observability alerts if step 2 stops arriving.\n\nWhen the number looks wrong, this is also your debugging order: start at the consumer and walk backwards until the definitions and the data stop agreeing."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#influencing-this-layer-from-an-analytics-seat",
+    "href": "projects/data-meaning-layer.html#influencing-this-layer-from-an-analytics-seat",
+    "title": "The meaning layer of a data platform",
+    "section": "Influencing this layer from an analytics seat",
+    "text": "Influencing this layer from an analytics seat\nYou do not need to own the platform to shape this layer. Moves that tend to work for senior analysts and managers:\n\nMake metric ownership explicit. A short registry of the ten metrics decisions depend on, each with a named owner, resolves most disputes.\nReview definitions like code. A metric change is a pull request with an owner’s approval, not a message in a chat.\nPut quality targets on decision-critical data. Tie freshness and completeness goals to the decisions that depend on them, and measure incidents by what they delayed or got wrong.\nAsk for contracts early. The events your experiments rely on should be specified before launch, not after the first broken readout.\nUse lineage before retiring anything. A deprecation without a lineage check is how a quarterly report disappears.\nPrefer small standards that stick. A one-page convention people follow beats a policy nobody reads."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#failure-modes-to-recognise",
+    "href": "projects/data-meaning-layer.html#failure-modes-to-recognise",
+    "title": "The meaning layer of a data platform",
+    "section": "Failure modes to recognise",
+    "text": "Failure modes to recognise\n\nGovernance theatre. Rules that exist on paper, enforced by nothing, bypassed by everyone.\nMetric sprawl. Many near-identical definitions with no owner. The symptom is “which revenue?”.\nGold sprawl. Every team builds its own curated layer from raw data, and the layers stop meaning anything.\nMesh-washing. A reorg and a new vocabulary, with no platform or standards to support it.\nThe dumping-ground semantic layer. Every metric ever requested, none retired, none documented.\nThe unloved catalog. Full of stale descriptions that look authoritative."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#what-to-do-on-monday",
+    "href": "projects/data-meaning-layer.html#what-to-do-on-monday",
+    "title": "The meaning layer of a data platform",
+    "section": "What to do on Monday",
+    "text": "What to do on Monday\n\nFind out what your company calls its layers, and which one you query most.\nPick your three most important metrics and find who owns each definition.\nOpen one lineage graph for a table you rely on and read it end to end.\nLearn how to request access, how long it takes, and which columns are tagged as personal.\nWrite one metric definition using the checklist above, and have its owner review it.\nAsk what contract exists for the event your next experiment depends on.\nResist building a private version of any of this. Improve the shared one."
+  },
+  {
+    "objectID": "projects/data-meaning-layer.html#the-takeaway",
+    "href": "projects/data-meaning-layer.html#the-takeaway",
+    "title": "The meaning layer of a data platform",
+    "section": "The takeaway",
+    "text": "The takeaway\nThe platform stores and moves data; this layer decides what it means and who may use it. Most of it is decisions about definitions and people, enforced by tools. Know where each idea lives, own the parts that sit on the analytics side, and be a precise, patient customer of the rest."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html",
+    "href": "projects/analytics-engineering-pipelines.html",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "",
+    "text": "Analytics engineering is the work of turning raw tables into data people can trust and reuse: clean models, documented marts and metrics that mean the same thing everywhere. It sits between the platform that moves data and the analysts and scientists who use it, which is why it overlaps with both. The platform map shows where it sits, and the meaning layer explains the ideas behind it. This article is the practical view from inside the job.\nThe short version: pick boring tools, model data around grain and ownership, treat metrics as code with tiers, and promote ad-hoc work into production deliberately instead of by accident."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#the-stack-in-six-layers",
+    "href": "projects/analytics-engineering-pipelines.html#the-stack-in-six-layers",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "The stack in six layers",
+    "text": "The stack in six layers\n\n\n\n\n\nThe tools change often; the layers do not. Ingestion and storage are mostly the platform’s. Transformation, orchestration and quality are the analytics engineering core, and consumption is shared with the analysts who use it.\n\n\n\n\n\n\n\n\nLayer\nQuestion it answers\nUsually owned by\n\n\n\n\nIngestion\nHow does data arrive?\nData engineering\n\n\nStorage and compute\nWhere does it live and run?\nPlatform\n\n\nTransformation\nHow does raw become useful?\nAnalytics engineering\n\n\nOrchestration\nWhat runs, in what order, when?\nAnalytics engineering, with the platform\n\n\nQuality and delivery\nHow do we know it is right and ship changes safely?\nAnalytics engineering\n\n\nConsumption\nWho reads it and how?\nAnalysts, scientists, stakeholders"
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#snowflake-databricks-and-the-others",
+    "href": "projects/analytics-engineering-pipelines.html#snowflake-databricks-and-the-others",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Snowflake, Databricks and the others",
+    "text": "Snowflake, Databricks and the others\nThe warehouse or lakehouse is usually chosen before you arrive, but it shapes your daily work, so it helps to know the differences. They are converging: both run SQL and Python, both offer governance catalogs and ML tooling, and each keeps adding what the other is known for. The origins still show.\n\n\n\n\n\n\n\n\n\nSnowflake\nDatabricks\n\n\n\n\nHeritage\nCloud data warehouse\nSpark, then a lakehouse\n\n\nCenter of gravity\nSQL and tables\nNotebooks, Spark and files in object storage\n\n\nCompute\nVirtual warehouses, sized and billed by time\nClusters and SQL warehouses, billed in platform units plus cloud compute\n\n\nTable format\nManaged tables, with support for open formats such as Iceberg\nDelta Lake, with open-format interoperability\n\n\nStrengths\nSimple operations, strong SQL experience, easy sharing\nLarge-scale and unstructured data, data science, streaming and ML in one place\n\n\nWatch for\nCost from idle or oversized warehouses; Python is secondary to SQL\nCluster configuration and cost; more moving parts for a pure-SQL team\n\n\nTypical fit\nAnalytics-heavy teams with SQL-first users\nEngineering- and ML-heavy teams, or large raw data\n\n\n\nOthers you will meet: BigQuery (serverless, billed largely by data scanned or reserved capacity), Redshift (AWS warehouse), and DuckDB (an in-process analytical database, excellent for local development and small data). If you do not get to choose, learn the cost model and the idioms of the one you have rather than comparing."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#transformation-dbt-spark-and-friends",
+    "href": "projects/analytics-engineering-pipelines.html#transformation-dbt-spark-and-friends",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Transformation: dbt, Spark and friends",
+    "text": "Transformation: dbt, Spark and friends\ndbt compiles SQL and Jinja templates into a dependency graph and runs it inside your warehouse. It is the “T” of ELT, with software practices attached: version control, tests, documentation, lineage and environments. It works on Snowflake, Databricks, BigQuery and others.\nSpark (usually through PySpark or Spark SQL) is a distributed compute engine. It shines on very large data, unstructured data, complex Python logic and streaming. It is also more to operate: cluster sizing, shuffles, skewed keys, small files.\n\n\n\n\n\n\n\n\nTool\nBest for\nTrade-off\n\n\n\n\ndbt\nTabular, SQL-expressible analytics transformations\nNot a scheduler; SQL-centric\n\n\nSQLMesh, Dataform\ndbt-like alternatives with their own strengths\nSmaller ecosystems\n\n\nSpark / PySpark\nLarge scale, Python logic, unstructured data, streaming\nOperational complexity\n\n\nPlatform-native pipelines\nSnowflake dynamic tables and tasks; Databricks declarative pipelines (formerly Delta Live Tables)\nTied to one platform\n\n\n\nA common arrangement is both: Spark jobs for heavy lifting and ingestion-adjacent processing, dbt for the modeling layer where analysts contribute.\nA dbt project in miniature. Staging models tidy one source each, marts answer questions:\n-- models/staging/stg_orders.sql\nselect\n  id            as order_id,\n  customer_id,\n  market,\n  cast(created_at as timestamp) as ordered_at,\n  amount_cents / 100.0          as amount\nfrom {{ source('shop', 'orders') }}\nwhere not _is_deleted\n-- models/marts/fct_orders_daily.sql\n{{ config(materialized='incremental', unique_key=['order_date', 'market']) }}\n\nselect\n  date_trunc('day', ordered_at) as order_date,\n  market,\n  count(*)    as orders,\n  sum(amount) as gross_revenue\nfrom {{ ref('stg_orders') }}\n{% if is_incremental() %}\n  -- reprocess recent days to catch late-arriving rows\n  where ordered_at &gt;= (select max(order_date) - 3 from {{ this }})\n{% endif %}\ngroup by 1, 2\n# models/marts/fct_orders_daily.yml\nmodels:\n  - name: fct_orders_daily\n    description: One row per day and market. Owned by commerce analytics.\n    columns:\n      - name: order_date\n        data_tests: [not_null]\n      - name: market\n        data_tests:\n          - not_null\n          - accepted_values:\n              values: ['FR', 'BR', 'UK']\nOlder dbt versions call data_tests simply tests. The incremental model reprocesses the last few days, which is a cheap defence against late data."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#orchestration-cron-to-dagster",
+    "href": "projects/analytics-engineering-pipelines.html#orchestration-cron-to-dagster",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Orchestration: cron to Dagster",
+    "text": "Orchestration: cron to Dagster\nOrchestration decides what runs, in what order, with what retries, and who is told when it fails.\n\n\n\n\n\n\n\n\n\nOption\nModel\nStrengths\nLimits\n\n\n\n\ncron\nTime-based, one command\nTrivial, everywhere\nNo dependencies, retries or visibility; failures are silent\n\n\nAirflow\nScheduled DAGs of tasks\nMature, huge ecosystem, managed offerings\nHeavier to run; task-centric rather than data-centric\n\n\nDagster\nAssets and their dependencies\nData-aware, good dbt integration, strong local development\nNewer, a different mental model\n\n\nPrefect\nPython flows\nPythonic, light to start\nSmaller ecosystem\n\n\nPlatform schedulers\nDatabricks Jobs, Snowflake Tasks, dbt’s own job runner\nAlready there, no extra system\nTied to one platform; cross-system dependencies are awkward\n\n\n\nTwo ways to trigger work matter more than the tool: time-based (“every day at 6”) and dependency or asset-based (“when upstream data is fresh”). Asset-based is closer to what you actually mean, and it removes the guess-the-delay schedules that cause silent staleness.\nStart with the simplest scheduler that gives you dependency order, retries, backfills and alerts. If a job is a single script and nobody depends on it, cron is fine. The day a second job needs the first one’s output, it is time for an orchestrator."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#modeling-and-marts",
+    "href": "projects/analytics-engineering-pipelines.html#modeling-and-marts",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Modeling and marts",
+    "text": "Modeling and marts\nGrain first. Every table should state what one row is. Most bugs in analytics are a join that silently changed the grain.\nLayers. Staging (one source, light cleaning) feeds intermediate models (joins and business rules), which feed marts. This is the same idea as bronze, silver and gold, with dbt names.\nFacts and dimensions. A fact table records events or measurements at a grain (orders, sessions); dimension tables describe the things involved (customers, products, markets). A star schema joins one fact to its dimensions. Many teams also publish wide tables (one denormalized table per subject) because BI tools and analysts like them. Conformed dimensions, shared across marts, are what make cross-domain analysis possible.\nData marts. A mart is a set of models prepared for one area and its questions: finance, marketing, product, risk. Keep them thin and owned. Business logic belongs in the model, once, not in dashboards.\nMaterializations.\n\n\n\n\n\n\n\n\nType\nStored?\nUse when\n\n\n\n\nView\nNo\nCheap, small, always current\n\n\nTable\nYes, rebuilt each run\nModerate size, simple\n\n\nIncremental\nYes, updated in slices\nLarge, append-mostly data\n\n\nSnapshot\nYes, with history\nTracking changes to a slowly changing attribute (SCD type 2)\n\n\nEphemeral\nNo, inlined\nReusable fragments\n\n\n\nReliability habits. Make models idempotent, so a rerun gives the same result. Keep backfills deliberate and documented. Partition or cluster large tables by the columns queries filter on.\nTesting. Start with the cheap tests that catch most problems: unique and not-null keys, accepted values, relationships between tables, and row-count or freshness checks. Add custom tests for business rules, such as “refunds never exceed revenue”.\nDelivery. Work in per-developer schemas, review changes by pull request, and run CI on only the models a change affects. Promote through development, staging and production environments. A broken dashboard should trace to a reviewed commit."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#metrics-stable-team-and-ad-hoc",
+    "href": "projects/analytics-engineering-pipelines.html#metrics-stable-team-and-ad-hoc",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Metrics: stable, team and ad hoc",
+    "text": "Metrics: stable, team and ad hoc\nNot all metrics deserve the same rigor. Three tiers keep effort proportional and avoid both chaos and bureaucracy.\n\n\n\n\n\n\n\n\n\n\nTier\nExamples\nDefined in\nChange process\nExpectation\n\n\n\n\nCertified (stable)\nRevenue, active users, conversion, churn\nReviewed code in the shared project or semantic layer\nPull request with the owner’s approval; changes announced\nTested, documented, on an SLA\n\n\nTeam metrics\nA product team’s funnel steps, a campaign’s cost per lead\nThe team’s own models\nTeam review\nDocumented, owned, lighter SLAs\n\n\nAd hoc\nA one-off investigation\nA notebook or a sandbox query\nNone\nDisposable, never used for recurring decisions\n\n\n\nStable metrics change rarely and on purpose. When a definition must change, version it (net_revenue_v2), announce it, backfill with care and decide how to treat history. A restated number should come with an explanation, not a surprise.\nAd-hoc work is healthy and should be easy: a sandbox schema, notebooks, cost limits. The danger is the ad-hoc query that quietly becomes the thing someone refreshes every Monday. Make promotion a path, not an accident:\n\nExplore in a notebook or sandbox.\nIf it recurs, turn it into a model in a development schema.\nReview it, add tests and an owner.\nPromote it to team or certified tier.\n\nUsage and lineage statistics help spot tables that have become load-bearing without anyone deciding so."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#four-families-of-metrics",
+    "href": "projects/analytics-engineering-pipelines.html#four-families-of-metrics",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Four families of metrics",
+    "text": "Four families of metrics\n\n\n\n\n\n\n\n\n\nFamily\nExamples\nTypical grain\nCommon pitfall\n\n\n\n\nBusiness\nRevenue, margin, retention\nDay, market, customer\nDifferent teams, different definitions\n\n\nProduct and growth\nActivation, funnel conversion, engagement\nUser-day, session\nEvent definitions drifting with the product\n\n\nModel (DS and ML)\nPrecision, recall, calibration, drift, latency\nModel version, period\nEvaluating on immature labels or the wrong population\n\n\nExperiment\nTreatment effect on conversion, revenue per user\nRandomization unit\nAnalysis unit differs from the unit that was randomized\n\n\n\nWhere possible, experiment and model metrics should reuse the same definitions as business metrics, so a launch decision and a finance report agree."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#ab-tests-in-the-warehouse",
+    "href": "projects/analytics-engineering-pipelines.html#ab-tests-in-the-warehouse",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "A/B tests in the warehouse",
+    "text": "A/B tests in the warehouse\nExperiment analysis is a good test of an analytics stack, because it needs correct joins over time. A warehouse-native setup looks like this:\n\n\n\n\n\nThe core tables are:\n\nAssignments: which unit (user, device, account) was put in which variant, and when.\nExposures: when a unit actually saw the change. Assignment is intent; exposure is treatment received.\nEvents and metric tables: outcomes per unit and day, built once and shared.\n\nThe central query joins exposed units to outcomes over a window that starts at exposure. Aggregate per unit first, then per variant, so the analysis unit matches the randomization unit:\nwith exposed as (\n  select unit_id, variant, min(exposed_at) as first_exposed_at\n  from analytics.exp_exposures\n  where experiment_id = 'checkout_v2'\n  group by 1, 2\n),\nper_unit as (\n  select\n    e.variant,\n    e.unit_id,\n    coalesce(sum(m.orders), 0)  as orders,\n    coalesce(sum(m.revenue), 0) as revenue\n  from exposed e\n  left join analytics.user_metrics_daily m\n    on  m.unit_id = e.unit_id\n    and m.metric_date &gt;= date(e.first_exposed_at)\n    -- 14-day window; date arithmetic varies by engine\n    and m.metric_date &lt;  date(e.first_exposed_at) + interval '14 days'\n  group by 1, 2\n)\nselect\n  variant,\n  count(*)     as units,\n  avg(orders)  as orders_per_unit,\n  avg(revenue) as revenue_per_unit\nfrom per_unit\ngroup by 1;\nWhat makes this trustworthy is the checks around it:\n\nSample ratio mismatch (SRM). Compare observed variant counts with the planned split. A mismatch means assignment or logging is broken, and no result should be trusted until it is explained.\nOne assignment per unit, and exposure recorded before the outcomes it is credited with.\nRatio metrics (revenue per order, conversion per session) need a method that respects the unit of randomization, such as the delta method, not a naive average of ratios.\nVariance reduction such as CUPED uses pre-experiment behavior, so the mart must keep enough history per unit.\nA late-data cutoff. Freeze the analysis date so a late-arriving event cannot flip a conclusion after the fact.\nFrozen definitions. A metric must not change mid-experiment. This is where versioned, certified metrics pay off.\n\nWarehouse-native experimentation tools (Eppo, Statsig’s warehouse mode, GrowthBook and others) automate much of this on top of your tables, while hosted tools keep their own data. The decision to make is who owns the truth: if experiment results must reconcile with finance, keep the data and definitions in your warehouse."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#performance-cost-and-reliability",
+    "href": "projects/analytics-engineering-pipelines.html#performance-cost-and-reliability",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Performance, cost and reliability",
+    "text": "Performance, cost and reliability\n\nFilter on partition or clustering columns, and select only the columns you need.\nUse incremental models for large, append-heavy tables, with a lookback for late data.\nRight-size compute, shut down idle clusters, and monitor spend per team and per job.\nPut freshness and row-count checks on the datasets that decisions depend on, and alert someone who can act.\nDocument ownership: every mart and every certified metric has a name next to it."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#what-an-analytics-engineer-should-know",
+    "href": "projects/analytics-engineering-pipelines.html#what-an-analytics-engineer-should-know",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "What an analytics engineer should know",
+    "text": "What an analytics engineer should know\nGo deep on:\n\nSQL, including window functions, query plans and cost behavior.\nDimensional modeling: grain, keys, facts, dimensions, slowly changing attributes.\ndbt or its equivalent, and a Git and pull-request workflow.\nOne orchestrator well, and the scheduler of your platform.\nThe cost model of your warehouse or lakehouse.\nTesting and data quality habits.\n\nStay literate in Spark and Python for data engineering, streaming concepts (see the real-time ML article), experimentation statistics, and BI tooling. Learn the next layer when a project demands it."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#failure-modes-to-recognise",
+    "href": "projects/analytics-engineering-pipelines.html#failure-modes-to-recognise",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "Failure modes to recognise",
+    "text": "Failure modes to recognise\n\nFan-out joins. A join silently multiplies rows and inflates a sum.\nLogic in dashboards. The same metric implemented differently in five reports.\nSchedules by guesswork. Jobs timed to “usually finished by 6” and silently stale when they are not.\nEverything incremental. Complexity added where a plain table would be fine.\nAd hoc turned production. A notebook feeding a weekly executive deck.\nTool tourism. Rewriting the stack to follow trends instead of fixing grain, tests and ownership."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#what-to-do-on-monday",
+    "href": "projects/analytics-engineering-pipelines.html#what-to-do-on-monday",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "What to do on Monday",
+    "text": "What to do on Monday\n\nDraw your stack in the six layers, naming the tool in each.\nPick your most-used mart and write down its grain and owner.\nCheck which tests exist on it, and add one for its key.\nFind out how your jobs are scheduled and what tells you when one fails.\nList your certified metrics and who owns each definition.\nFor one experiment, verify that assignment, exposure and outcomes can be joined correctly."
+  },
+  {
+    "objectID": "projects/analytics-engineering-pipelines.html#the-takeaway",
+    "href": "projects/analytics-engineering-pipelines.html#the-takeaway",
+    "title": "Analytics engineering: pipelines, marts and metrics",
+    "section": "The takeaway",
+    "text": "The takeaway\nTools matter less than structure. Decide the grain, model once, test what breaks, orchestrate with dependencies, tier your metrics and promote ad-hoc work on purpose. Do that, and the choice of Snowflake or Databricks, cron or Dagster becomes a detail rather than a risk."
+  },
+  {
+    "objectID": "posts/example-post.html",
+    "href": "posts/example-post.html",
+    "title": "A quick note on variance reduction",
+    "section": "",
+    "text": "Replace with your real content. Blog posts stay plain — no listing image, no forced structure — this is the low-effort outlet, the Projects & Articles page is where the polished work lives.\nJust write. Keep it short. Link out to a project page or a paper if it grew into something bigger."
+  },
+  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Joaquin Fernandez Tapia",
@@ -166,5 +383,187 @@
     "title": "Joaquin Fernandez Tapia",
     "section": "Languages",
     "text": "Languages\nEnglish (Full Professional) · French (Full Professional) · Portuguese (Professional Working) · Spanish (Native)"
+  },
+  {
+    "objectID": "blog.html",
+    "href": "blog.html",
+    "title": "Blog",
+    "section": "",
+    "text": "A quick note on variance reduction\n\n\nA short, informal note — not a full article, just something worth writing down.\n\n\n\n\n\nApr 2, 2026\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "links.html",
+    "href": "links.html",
+    "title": "Links",
+    "section": "",
+    "text": "Publications\n\n\nOptimal portfolio liquidation with limit orders  Stochastic control approach to execution under market impact and timing risk.\nStatistical modeling of Vickrey auctions and applications to automated bidding strategies  Applied to real-time bidding and programmatic advertising.\nDealing with the inventory risk: a solution to the market making problem  Peer-reviewed; joint work from the Kepler Cheuvreux / HSBC research period.\nAn analytical solution to the budget-pacing problem in programmatic advertising  Foundational framework for ROI-vs-spend optimization in ad-tech.\n\n\n(Links to full papers coming soon — ask if you’d like a copy in the meantime.)\n\n\nElsewhere\n\nLinkedIn\nGitHub\nEmail"
+  },
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects & Articles",
+    "section": "",
+    "text": "Analytics engineering: pipelines, marts and metrics\n\n\nSnowflake or Databricks, dbt or Spark, cron or Dagster: how the pieces fit, and how stable metrics, ad-hoc questions and A/B tests live on top.\n\n\n\nanalytics-engineering\n\ndbt\n\norchestration\n\nmetrics\n\n\n\n\nDec 1, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe meaning layer of a data platform\n\n\nGovernance, data mesh, semantic layers and the medallion pattern: where each one lives, who owns it, and what it changes for your job.\n\n\n\ngovernance\n\nsemantic-layer\n\ndata-mesh\n\nmedallion\n\n\n\n\nDec 1, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nData platforms: what an analyst actually needs to know\n\n\nA field guide to the layer under your work — and where your job stops.\n\n\n\ndata-platforms\n\nanalytics-engineering\n\n\n\n\nDec 1, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nReal-time ML data: features, serving and consistency\n\n\nThe analytics-engineering problem, redone for models that must answer in milliseconds.\n\n\n\nmachine-learning\n\nfeature-stores\n\nstreaming\n\n\n\n\nDec 1, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nCausal Inference for Pricing Decisions\n\n\nSeparating correlation from what a price change actually does to demand.\n\n\n\ncausal-inference\n\nmodeling\n\n\n\n\nMar 10, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nDesigning an Experimentation Platform\n\n\nSequential testing, guardrail metrics, and where most A/B pipelines quietly lie to you.\n\n\n\nexperimentation\n\ncausal-inference\n\n\n\n\nFeb 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nOptimal Stopping in Stochastic Control\n\n\nWhen to act under uncertainty, and how to prove it’s the right time.\n\n\n\nstochastic-control\n\noptimization\n\n\n\n\nJan 15, 2026\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "projects/causal-pricing.html",
+    "href": "projects/causal-pricing.html",
+    "title": "Causal Inference for Pricing Decisions",
+    "section": "",
+    "text": "Replace this with your real write-up. Suggested shape below."
+  },
+  {
+    "objectID": "projects/causal-pricing.html#the-problem",
+    "href": "projects/causal-pricing.html#the-problem",
+    "title": "Causal Inference for Pricing Decisions",
+    "section": "The problem",
+    "text": "The problem\nThe naive correlation everyone gets tempted by (e.g. “higher prices, higher revenue”) and why it’s confounded."
+  },
+  {
+    "objectID": "projects/causal-pricing.html#the-core-idea",
+    "href": "projects/causal-pricing.html#the-core-idea",
+    "title": "Causal Inference for Pricing Decisions",
+    "section": "The core idea",
+    "text": "The core idea\nThe DAG above: identify the confounder, pick the identification strategy (instrument, matching, diff-in-diff, whatever you actually used)."
+  },
+  {
+    "objectID": "projects/causal-pricing.html#why-it-matters-in-practice",
+    "href": "projects/causal-pricing.html#why-it-matters-in-practice",
+    "title": "Causal Inference for Pricing Decisions",
+    "section": "Why it matters in practice",
+    "text": "Why it matters in practice\nWhat decision this changed, and what it would have cost to get wrong."
+  },
+  {
+    "objectID": "projects/causal-pricing.html#further-reading",
+    "href": "projects/causal-pricing.html#further-reading",
+    "title": "Causal Inference for Pricing Decisions",
+    "section": "Further reading",
+    "text": "Further reading\n\nReplace: link to the full PDF / paper / notes"
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html",
+    "href": "projects/data-platforms-for-analysts.html",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "",
+    "text": "If you work in analytics, data science or decision science, you spend your days on top of a platform you did not build and mostly should not touch. This is a map of that platform: how it is usually organized, how data gets into your warehouse, where your world begins, and how much of the rest you actually need to understand.\nThe short version: learn the shape of the whole thing, own the layer where your work lives, and be a good customer of everything below it."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#the-ground-you-stand-on-is-a-given",
+    "href": "projects/data-platforms-for-analysts.html#the-ground-you-stand-on-is-a-given",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "The ground you stand on is a given",
+    "text": "The ground you stand on is a given\nYour company’s data platform — the cloud accounts, the ingestion tooling, the warehouse or lakehouse (a warehouse-style SQL layer on top of files in cheap object storage), the orchestration, the access rules — is a given. Someone else designed it, runs it, pays for it and is on call for it.\nAt most, you will write a script yourself or build a prototype once in a while. That is fine and healthy. Rebuilding or bypassing the platform is not, and most of this article is about telling those two apart."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#how-companies-are-usually-organized",
+    "href": "projects/data-platforms-for-analysts.html#how-companies-are-usually-organized",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "How companies are usually organized",
+    "text": "How companies are usually organized\nNames and boundaries vary, but most mid-size and large companies end up with some version of the stack below. Data flows up; questions and requirements flow down.\n\n\n\n\n\n\nSoftware engineering builds the products and services that emit the data: application databases, event streams, third-party tools.\nData platform / data engineering owns the plumbing: ingestion, orchestration, the warehouse or lakehouse itself, access control and reliability.\nAnalytics engineering turns raw tables into clean, documented models and shared metric definitions, usually in dbt or an equivalent. It sits on the analytics side of the line, not the platform side: sometimes a dedicated team, often analysts who picked up software habits, and in small companies simply you.\nAnalysts, data scientists and decision scientists — you — use those models to answer questions, run experiments, build forecasts and models, and tell the story.\nAlongside everyone: cloud infrastructure / SRE / FinOps, security and governance, and sometimes an ML or experimentation platform team.\n\nThe line that matters runs between the platform side (software engineering, data platform and engineering) and the analytics side (analytics engineering and you). Everything below the line is infrastructure you depend on; everything above it is meaning, and meaning needs people who know the business.\nSmall companies collapse this into one or two people who do all of it. Very large ones split it further and push parts of it into domain teams. The point is not the exact org chart; it is knowing which box a given problem belongs to."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#platforms-and-ingestion-are-done-before-you-arrive",
+    "href": "projects/data-platforms-for-analysts.html#platforms-and-ingestion-are-done-before-you-arrive",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "Platforms and ingestion are done before you arrive",
+    "text": "Platforms and ingestion are done before you arrive\nEverything up to “the data is in the warehouse, in a raw but queryable form” is platform and data engineering territory. Connectors, CDC pipelines, event collection, schedulers, retries, schema handling, storage layout and warehouse administration all sit there.\nYou consume the result. When something is wrong in that layer — a table is late, a column vanished, numbers dropped to zero overnight — your job is to detect it, describe it precisely, and route it to the right team, not to patch it in your own query."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#how-data-actually-gets-into-the-warehouse",
+    "href": "projects/data-platforms-for-analysts.html#how-data-actually-gets-into-the-warehouse",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "How data actually gets into the warehouse",
+    "text": "How data actually gets into the warehouse\nThree patterns cover most of what you will hear about.\n\n\n\n\n\nETL (extract, transform, load). Data is cleaned and reshaped before it lands in the destination. This is the older pattern, from an era of expensive warehouses and on-premise systems, and you still meet it in legacy environments and some regulated ones.\nELT (extract, load, transform). Raw data is loaded first and transformed inside the warehouse or lakehouse. Because modern platforms separate cheap storage from elastic compute, this is the default today. It is also why transformation tools like dbt exist: the “T” moved into SQL, next to the data, where analysts can read and review it. Operational databases usually feed it through change data capture (CDC), which replicates inserts, updates and deletes from the database’s change log.\nStreaming. Events flow continuously through a log such as Kafka (or a cloud equivalent) and are processed with something like Flink or Spark Structured Streaming. It exists for use cases where minutes matter: fraud detection, real-time bidding, personalization, operational alerts. Most analytics does not need it, and plenty of “real-time” dashboards are really micro-batches every few minutes.\nIn practice, a day-to-day analyst question about any dataset is: how fresh is it, what is its grain, and how does a late or corrected record show up?"
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#analytics-engineering-the-layer-that-belongs-on-your-side",
+    "href": "projects/data-platforms-for-analysts.html#analytics-engineering-the-layer-that-belongs-on-your-side",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "Analytics engineering: the layer that belongs on your side",
+    "text": "Analytics engineering: the layer that belongs on your side\nBetween “the data landed” and “the analysis” sits a layer that has earned its own job title. Analytics engineering turns raw, source-shaped tables into clean, tested, documented models: staging models that tidy each source, intermediate models that join and apply business rules, and marts that are ready for analysis.\nThe tooling is usually dbt, or something like SQLMesh, Dataform or plain SQL/Spark jobs in a lakehouse. What they share is the practice: SQL (sometimes Python) in version control, with tests, documentation and review by pull request.\nIt is not platform work. Platform engineers worry about whether data arrives and whether the system stays up. Analytics engineers worry about what the data means: what counts as an active customer, how refunds are netted, which timestamp is the real one. That is business logic, and it is exactly where an analyst’s judgment pays off.\nHow it is staffed varies a lot. It can be a separate team, analysts and data scientists who adopted software habits (that is where the job title came from), data engineers who absorbed it, or domain teams that own their own models. A sound stance is: leave ingestion and infrastructure to the platform, but own or co-own the modeling layer. When nobody owns it, you get the same metric computed four ways in four dashboards."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#cloud-and-finops-only-what-matters-to-you",
+    "href": "projects/data-platforms-for-analysts.html#cloud-and-finops-only-what-matters-to-you",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "Cloud and FinOps: only what matters to you",
+    "text": "Cloud and FinOps: only what matters to you\nYou do not need to be a cloud engineer. You need a small, accurate vocabulary and a feel for where the money goes.\n\nStorage and compute are separate. Data sits in object storage (S3, GCS, Azure storage); compute is rented on top of it. That is why you can have many warehouses or clusters over the same data, and why leaving one running costs money.\nAccess is deliberate. Roles, permissions and network rules (IAM, private networking, VPNs) are the reason you cannot see a table or reach a service. The fix is an access request, not a workaround.\nEverything you run has a price. Snowflake charges for warehouse time (credits), BigQuery on-demand charges mostly by data scanned, and Databricks charges platform units on top of the underlying cloud compute. The common thread: careless queries and idle compute are the two ways analysts spend real money.\nFinOps is the practice of making that spend visible and attributed to teams (tags, budgets, showback). Expect to be asked why a query or job was expensive, and to be able to answer.\n\nHabits that make you a cheap, trusted user: filter on partition or clustering columns, select only the columns you need, sample while developing, avoid accidental cross joins, and shut down notebooks and clusters you are not using."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#where-your-world-starts",
+    "href": "projects/data-platforms-for-analysts.html#where-your-world-starts",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "Where your world starts",
+    "text": "Where your world starts\nA useful rule of thumb: your life starts where the data is already in the warehouse and you can write SQL or Python against it. In many companies, that boundary sits roughly at the transformation layer — dbt or Spark SQL — on top of Snowflake, BigQuery or Databricks. Analytics engineering is deliberately on your side of that line: it is the part of the stack closest to the business, and the part you should be least willing to hand over entirely.\nIs that true? Mostly yes, with caveats. Here is how it typically breaks down, and your company may differ.\n\n\n\n\n\n\n\nTool or area\nHow much you touch it\n\n\n\n\nSQL, on the warehouse or lakehouse\nDaily. This is your main language.\n\n\nPython (notebooks, pandas/polars, plotting, modeling)\nDaily to weekly.\n\n\nWarehouse / lakehouse UI (Snowflake, Databricks, BigQuery)\nDaily, as a user — not as an administrator.\n\n\ndbt models and metric definitions\nOften. This is the analytics-engineering layer: you read it, contribute by pull request, and in many companies own part of it.\n\n\nGit and pull requests\nWeekly. A prerequisite for contributing anywhere.\n\n\nSpark\nIf you are on Databricks, yes — PySpark or Spark SQL. Tuning clusters stays with the platform team.\n\n\nOrchestration (Airflow, platform job schedulers, even cron)\nSometimes. You may write a DAG or schedule a notebook, usually from a template.\n\n\nAPIs\nOccasionally, as a consumer — pulling from a vendor API for a one-off analysis or prototype.\n\n\nDocker\nOccasionally, to make a model or script reproducible or deployable.\n\n\nStreaming (Kafka, Flink)\nRarely. At most you read a topic or help design an event schema.\n\n\nCloud console, Terraform, Kubernetes, networking\nNot yours.\n\n\n\nIf your answer to “do I need to know Flink?” is yes, it is usually because your job description is really a data or ML engineering role, and that is a legitimate career, just a different one."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#why-you-should-not-build-a-shadow-platform",
+    "href": "projects/data-platforms-for-analysts.html#why-you-should-not-build-a-shadow-platform",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "Why you should not build a shadow platform",
+    "text": "Why you should not build a shadow platform\nEvery analyst and data scientist has felt the pull: the ingestion is slow, the ticket queue is long, and you could stand up your own pipeline in a weekend. Resist it, for reasons that are mostly about the second month, not the first weekend.\n\nTwo numbers for the same thing. Your private pipeline will drift from the shared definition, and now the company has two revenues.\nNo one else can operate it. It has no on-call, no tests, no documentation, and one owner who might change teams.\nSecurity and cost are invisible. Copied personal data and always-on compute are exactly what governance and FinOps exist to prevent.\nIt eats your best asset. The scarcest thing you have is your time to think about the business problem. Maintaining infrastructure is a poor trade.\n\nGood organizational practice looks like this:\n\nOne shared source of truth for core tables and metrics, with owners.\nA sandbox you can write to freely, clearly separated from production.\nA clear path from prototype to production: you build it in a notebook or sandbox, then hand it over or contribute it through a pull request into the production path.\nRequests to the platform team that read like good product requirements: the use case, the data, the freshness you need, the impact if it is missing.\n\nA reasonable test: a prototype is fine if it is time-boxed, labelled, and has no production consumers. The moment someone depends on it in a weekly meeting, it is production and belongs on the real platform."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#what-you-will-probably-never-touch",
+    "href": "projects/data-platforms-for-analysts.html#what-you-will-probably-never-touch",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "What you will probably never touch",
+    "text": "What you will probably never touch\nEven in cross-functional, platform-adjacent roles, a lot of the stack stays outside your remit: provisioning and infrastructure as code, Kubernetes, networking and identity design, CI/CD runners, cluster and broker operations, connector maintenance, security policy, and cost governance settings.\nA handy ladder for the maximum you will usually touch, from lowest to highest involvement:\n\nRead and query data.\nBuild analyses and models in your own sandbox.\nPropose or contribute a transformation model through a pull request.\nSchedule a job using the platform’s templates.\nCo-design a data contract or event schema with the producing team.\n\nAnything above that is usually a conversation with the platform team, not a task for you."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#when-your-team-is-implementing-a-platform-or-a-vendor-tool",
+    "href": "projects/data-platforms-for-analysts.html#when-your-team-is-implementing-a-platform-or-a-vendor-tool",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "When your team is implementing a platform or a vendor tool",
+    "text": "When your team is implementing a platform or a vendor tool\nSooner or later you will be in the room when a company adopts an A/B testing tool, a customer data platform, a BI product or a feature store. The temptation is either to stay out entirely or to try to run the project. Neither is right. Your job is to represent the data and the decisions.\nWhere you add the most value:\n\nRequirements. Which metrics, which unit of randomization or analysis, which guardrails, what latency, which segments.\nData contracts. Exact event and assignment definitions, timestamps, identity resolution, and how exposure is logged.\nValidation. Reconcile the tool’s numbers against the warehouse, run A/A tests, check sample-ratio mismatch, and stress the edge cases.\nMethodology review. Is the statistical engine doing what it claims: variance reduction, sequential testing, multiple comparisons, novelty effects?\nVendor questions. Can raw assignment and exposure data be exported to our warehouse? Can we reproduce the headline numbers independently? What happens to history if we leave?\n\nWhere you step back: hosting, SSO and security review, contract negotiation, rollout engineering. Give input on the technical criteria, then let the owners own it."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#what-to-really-know-without-becoming-a-mooc-jockey",
+    "href": "projects/data-platforms-for-analysts.html#what-to-really-know-without-becoming-a-mooc-jockey",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "What to really know without becoming a MOOC jockey",
+    "text": "What to really know without becoming a MOOC jockey\nYou do not need a certification in every logo on the architecture diagram. You need a small set of things deep, and a larger set shallow and on demand.\nGo deep on:\n\nSQL: window functions, CTEs, joins and grain, and how to read a query plan.\nOne modeling idea well: grain, keys, dimensions versus facts, slowly changing attributes.\nData quality instincts: freshness, completeness, uniqueness, and “does this number reconcile with that one?”.\nGit and a pull-request workflow.\nCost awareness: what makes a query or job expensive.\n\nStay literate, not expert, in:\n\nThe flow in the diagram above, and where each tool in your company sits on it.\nHow to read a DAG and a lineage graph.\nGovernance, data mesh, semantic layers and the medallion pattern: what they are and where they live, covered in the companion article The meaning layer of a data platform.\nEnough cloud vocabulary to talk to platform and security people.\n\nA good rule: learn the next layer down only when a concrete project pulls you into it, time-box it, and write down what you learned. If you cannot name the project that needs it, it is a hobby — a perfectly good one, but not part of your job."
+  },
+  {
+    "objectID": "projects/data-platforms-for-analysts.html#the-takeaway",
+    "href": "projects/data-platforms-for-analysts.html#the-takeaway",
+    "title": "Data platforms: what an analyst actually needs to know",
+    "section": "The takeaway",
+    "text": "The takeaway\nYour leverage is not in owning more of the platform; it is in understanding it well enough to ask for the right thing, to trust or distrust a number quickly, and to turn the data you are given into decisions. Build prototypes, not parallel worlds, and be the colleague the platform team is glad to hear from."
+  },
+  {
+    "objectID": "projects/optimal-stopping-control.html",
+    "href": "projects/optimal-stopping-control.html",
+    "title": "Optimal Stopping in Stochastic Control",
+    "section": "",
+    "text": "Replace this with your real write-up. Suggested shape below."
+  },
+  {
+    "objectID": "projects/optimal-stopping-control.html#the-problem",
+    "href": "projects/optimal-stopping-control.html#the-problem",
+    "title": "Optimal Stopping in Stochastic Control",
+    "section": "The problem",
+    "text": "The problem\nOne or two paragraphs: what decision are you modeling as a stopping problem (e.g. when to exercise an option, when to stop an experiment, when to intervene on a degrading system)?"
+  },
+  {
+    "objectID": "projects/optimal-stopping-control.html#the-core-idea",
+    "href": "projects/optimal-stopping-control.html#the-core-idea",
+    "title": "Optimal Stopping in Stochastic Control",
+    "section": "The core idea",
+    "text": "The core idea\nIntroduce the key mathematical object (Snell envelope, value function, free boundary) with one clear diagram — the illustration above is a placeholder for that."
+  },
+  {
+    "objectID": "projects/optimal-stopping-control.html#why-it-matters-in-practice",
+    "href": "projects/optimal-stopping-control.html#why-it-matters-in-practice",
+    "title": "Optimal Stopping in Stochastic Control",
+    "section": "Why it matters in practice",
+    "text": "Why it matters in practice\nConnect back to a real decision you or a team actually had to make."
+  },
+  {
+    "objectID": "projects/optimal-stopping-control.html#further-reading",
+    "href": "projects/optimal-stopping-control.html#further-reading",
+    "title": "Optimal Stopping in Stochastic Control",
+    "section": "Further reading",
+    "text": "Further reading\n\nReplace: link to the full PDF / paper / notes"
   }
 ]

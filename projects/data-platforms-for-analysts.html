@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-01">
+<meta name="description" content="How data reaches the warehouse, who owns what, where an analyst or data scientist’s work starts, and how to know enough without becoming a platform tourist.">
+
+<title>Data platforms: what an analyst actually needs to know – Joaquin Fernandez Tapia</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bd72eaefe38e9717bc96f08720426bbe.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e60d20a48455df38f2715d91aace9c86.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Joaquin Fernandez Tapia</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Profile</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../projects.html"> 
+<span class="menu-text">Projects &amp; Articles</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../links.html"> 
+<span class="menu-text">Links</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/joakft"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/joaquinfernandez-tapia-07493b199"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Data platforms: what an analyst actually needs to know</h1>
+<p class="subtitle lead">A field guide to the layer under your work — and where your job stops.</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">data-platforms</div>
+    <div class="quarto-category">analytics-engineering</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    How data reaches the warehouse, who owns what, where an analyst or data scientist’s work starts, and how to know enough without becoming a platform tourist.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 1, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/dp-hero.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+<p>If you work in analytics, data science or decision science, you spend your days on top of a platform you did not build and mostly should not touch. This is a map of that platform: how it is usually organized, how data gets into your warehouse, where your world begins, and how much of the rest you actually need to understand.</p>
+<p>The short version: <strong>learn the shape of the whole thing, own the layer where your work lives, and be a good customer of everything below it.</strong></p>
+<section id="the-ground-you-stand-on-is-a-given" class="level2">
+<h2 class="anchored" data-anchor-id="the-ground-you-stand-on-is-a-given">The ground you stand on is a given</h2>
+<p>Your company’s data platform — the cloud accounts, the ingestion tooling, the warehouse or lakehouse (a warehouse-style SQL layer on top of files in cheap object storage), the orchestration, the access rules — is a given. Someone else designed it, runs it, pays for it and is on call for it.</p>
+<p>At most, you will write a script yourself or build a prototype once in a while. That is fine and healthy. Rebuilding or bypassing the platform is not, and most of this article is about telling those two apart.</p>
+</section>
+<section id="how-companies-are-usually-organized" class="level2">
+<h2 class="anchored" data-anchor-id="how-companies-are-usually-organized">How companies are usually organized</h2>
+<p>Names and boundaries vary, but most mid-size and large companies end up with some version of the stack below. Data flows up; questions and requirements flow down.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/dp-org.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<ul>
+<li><strong>Software engineering</strong> builds the products and services that emit the data: application databases, event streams, third-party tools.</li>
+<li><strong>Data platform / data engineering</strong> owns the plumbing: ingestion, orchestration, the warehouse or lakehouse itself, access control and reliability.</li>
+<li><strong>Analytics engineering</strong> turns raw tables into clean, documented models and shared metric definitions, usually in dbt or an equivalent. It sits on the <em>analytics</em> side of the line, not the platform side: sometimes a dedicated team, often analysts who picked up software habits, and in small companies simply you.</li>
+<li><strong>Analysts, data scientists and decision scientists</strong> — you — use those models to answer questions, run experiments, build forecasts and models, and tell the story.</li>
+<li><strong>Alongside everyone:</strong> cloud infrastructure / SRE / FinOps, security and governance, and sometimes an ML or experimentation platform team.</li>
+</ul>
+<p>The line that matters runs between the <strong>platform side</strong> (software engineering, data platform and engineering) and the <strong>analytics side</strong> (analytics engineering and you). Everything below the line is infrastructure you depend on; everything above it is meaning, and meaning needs people who know the business.</p>
+<p>Small companies collapse this into one or two people who do all of it. Very large ones split it further and push parts of it into domain teams. The point is not the exact org chart; it is knowing which box a given problem belongs to.</p>
+</section>
+<section id="platforms-and-ingestion-are-done-before-you-arrive" class="level2">
+<h2 class="anchored" data-anchor-id="platforms-and-ingestion-are-done-before-you-arrive">Platforms and ingestion are done before you arrive</h2>
+<p>Everything up to “the data is in the warehouse, in a raw but queryable form” is platform and data engineering territory. Connectors, CDC pipelines, event collection, schedulers, retries, schema handling, storage layout and warehouse administration all sit there.</p>
+<p>You consume the result. When something is wrong in that layer — a table is late, a column vanished, numbers dropped to zero overnight — your job is to detect it, describe it precisely, and route it to the right team, not to patch it in your own query.</p>
+</section>
+<section id="how-data-actually-gets-into-the-warehouse" class="level2">
+<h2 class="anchored" data-anchor-id="how-data-actually-gets-into-the-warehouse">How data actually gets into the warehouse</h2>
+<p>Three patterns cover most of what you will hear about.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/dp-flow.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<p><strong>ETL (extract, transform, load).</strong> Data is cleaned and reshaped <em>before</em> it lands in the destination. This is the older pattern, from an era of expensive warehouses and on-premise systems, and you still meet it in legacy environments and some regulated ones.</p>
+<p><strong>ELT (extract, load, transform).</strong> Raw data is loaded first and transformed <em>inside</em> the warehouse or lakehouse. Because modern platforms separate cheap storage from elastic compute, this is the default today. It is also why transformation tools like dbt exist: the “T” moved into SQL, next to the data, where analysts can read and review it. Operational databases usually feed it through <em>change data capture</em> (CDC), which replicates inserts, updates and deletes from the database’s change log.</p>
+<p><strong>Streaming.</strong> Events flow continuously through a log such as Kafka (or a cloud equivalent) and are processed with something like Flink or Spark Structured Streaming. It exists for use cases where minutes matter: fraud detection, real-time bidding, personalization, operational alerts. Most analytics does not need it, and plenty of “real-time” dashboards are really micro-batches every few minutes.</p>
+<p>In practice, a day-to-day analyst question about any dataset is: how fresh is it, what is its grain, and how does a late or corrected record show up?</p>
+</section>
+<section id="analytics-engineering-the-layer-that-belongs-on-your-side" class="level2">
+<h2 class="anchored" data-anchor-id="analytics-engineering-the-layer-that-belongs-on-your-side">Analytics engineering: the layer that belongs on your side</h2>
+<p>Between “the data landed” and “the analysis” sits a layer that has earned its own job title. Analytics engineering turns raw, source-shaped tables into clean, tested, documented models: staging models that tidy each source, intermediate models that join and apply business rules, and marts that are ready for analysis.</p>
+<p>The tooling is usually dbt, or something like SQLMesh, Dataform or plain SQL/Spark jobs in a lakehouse. What they share is the practice: SQL (sometimes Python) in version control, with tests, documentation and review by pull request.</p>
+<p>It is <strong>not</strong> platform work. Platform engineers worry about whether data arrives and whether the system stays up. Analytics engineers worry about what the data <em>means</em>: what counts as an active customer, how refunds are netted, which timestamp is the real one. That is business logic, and it is exactly where an analyst’s judgment pays off.</p>
+<p>How it is staffed varies a lot. It can be a separate team, analysts and data scientists who adopted software habits (that is where the job title came from), data engineers who absorbed it, or domain teams that own their own models. A sound stance is: leave ingestion and infrastructure to the platform, but own or co-own the modeling layer. When nobody owns it, you get the same metric computed four ways in four dashboards.</p>
+</section>
+<section id="cloud-and-finops-only-what-matters-to-you" class="level2">
+<h2 class="anchored" data-anchor-id="cloud-and-finops-only-what-matters-to-you">Cloud and FinOps: only what matters to you</h2>
+<p>You do not need to be a cloud engineer. You need a small, accurate vocabulary and a feel for where the money goes.</p>
+<ul>
+<li><strong>Storage and compute are separate.</strong> Data sits in object storage (S3, GCS, Azure storage); compute is rented on top of it. That is why you can have many warehouses or clusters over the same data, and why leaving one running costs money.</li>
+<li><strong>Access is deliberate.</strong> Roles, permissions and network rules (IAM, private networking, VPNs) are the reason you cannot see a table or reach a service. The fix is an access request, not a workaround.</li>
+<li><strong>Everything you run has a price.</strong> Snowflake charges for warehouse time (credits), BigQuery on-demand charges mostly by data scanned, and Databricks charges platform units on top of the underlying cloud compute. The common thread: careless queries and idle compute are the two ways analysts spend real money.</li>
+<li><strong>FinOps</strong> is the practice of making that spend visible and attributed to teams (tags, budgets, showback). Expect to be asked why a query or job was expensive, and to be able to answer.</li>
+</ul>
+<p>Habits that make you a cheap, trusted user: filter on partition or clustering columns, select only the columns you need, sample while developing, avoid accidental cross joins, and shut down notebooks and clusters you are not using.</p>
+</section>
+<section id="where-your-world-starts" class="level2">
+<h2 class="anchored" data-anchor-id="where-your-world-starts">Where your world starts</h2>
+<p>A useful rule of thumb: your life starts where the data is already in the warehouse and you can write SQL or Python against it. In many companies, that boundary sits roughly at the transformation layer — dbt or Spark SQL — on top of Snowflake, BigQuery or Databricks. Analytics engineering is deliberately on your side of that line: it is the part of the stack closest to the business, and the part you should be least willing to hand over entirely.</p>
+<p>Is that true? Mostly yes, with caveats. Here is how it typically breaks down, and your company may differ.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool or area</th>
+<th>How much you touch it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SQL, on the warehouse or lakehouse</td>
+<td>Daily. This is your main language.</td>
+</tr>
+<tr class="even">
+<td>Python (notebooks, pandas/polars, plotting, modeling)</td>
+<td>Daily to weekly.</td>
+</tr>
+<tr class="odd">
+<td>Warehouse / lakehouse UI (Snowflake, Databricks, BigQuery)</td>
+<td>Daily, as a user — not as an administrator.</td>
+</tr>
+<tr class="even">
+<td>dbt models and metric definitions</td>
+<td>Often. This is the analytics-engineering layer: you read it, contribute by pull request, and in many companies own part of it.</td>
+</tr>
+<tr class="odd">
+<td>Git and pull requests</td>
+<td>Weekly. A prerequisite for contributing anywhere.</td>
+</tr>
+<tr class="even">
+<td>Spark</td>
+<td>If you are on Databricks, yes — PySpark or Spark SQL. Tuning clusters stays with the platform team.</td>
+</tr>
+<tr class="odd">
+<td>Orchestration (Airflow, platform job schedulers, even cron)</td>
+<td>Sometimes. You may write a DAG or schedule a notebook, usually from a template.</td>
+</tr>
+<tr class="even">
+<td>APIs</td>
+<td>Occasionally, as a consumer — pulling from a vendor API for a one-off analysis or prototype.</td>
+</tr>
+<tr class="odd">
+<td>Docker</td>
+<td>Occasionally, to make a model or script reproducible or deployable.</td>
+</tr>
+<tr class="even">
+<td>Streaming (Kafka, Flink)</td>
+<td>Rarely. At most you read a topic or help design an event schema.</td>
+</tr>
+<tr class="odd">
+<td>Cloud console, Terraform, Kubernetes, networking</td>
+<td>Not yours.</td>
+</tr>
+</tbody>
+</table>
+<p>If your answer to “do I need to know Flink?” is yes, it is usually because your job description is really a data or ML engineering role, and that is a legitimate career, just a different one.</p>
+</section>
+<section id="why-you-should-not-build-a-shadow-platform" class="level2">
+<h2 class="anchored" data-anchor-id="why-you-should-not-build-a-shadow-platform">Why you should not build a shadow platform</h2>
+<p>Every analyst and data scientist has felt the pull: the ingestion is slow, the ticket queue is long, and you could stand up your own pipeline in a weekend. Resist it, for reasons that are mostly about the second month, not the first weekend.</p>
+<ul>
+<li><strong>Two numbers for the same thing.</strong> Your private pipeline will drift from the shared definition, and now the company has two revenues.</li>
+<li><strong>No one else can operate it.</strong> It has no on-call, no tests, no documentation, and one owner who might change teams.</li>
+<li><strong>Security and cost are invisible.</strong> Copied personal data and always-on compute are exactly what governance and FinOps exist to prevent.</li>
+<li><strong>It eats your best asset.</strong> The scarcest thing you have is your time to think about the business problem. Maintaining infrastructure is a poor trade.</li>
+</ul>
+<p>Good organizational practice looks like this:</p>
+<ul>
+<li>One shared source of truth for core tables and metrics, with owners.</li>
+<li>A <strong>sandbox</strong> you can write to freely, clearly separated from production.</li>
+<li>A clear path from prototype to production: you build it in a notebook or sandbox, then hand it over or contribute it through a pull request into the production path.</li>
+<li>Requests to the platform team that read like good product requirements: the use case, the data, the freshness you need, the impact if it is missing.</li>
+</ul>
+<p>A reasonable test: a prototype is fine if it is time-boxed, labelled, and has no production consumers. The moment someone depends on it in a weekly meeting, it is production and belongs on the real platform.</p>
+</section>
+<section id="what-you-will-probably-never-touch" class="level2">
+<h2 class="anchored" data-anchor-id="what-you-will-probably-never-touch">What you will probably never touch</h2>
+<p>Even in cross-functional, platform-adjacent roles, a lot of the stack stays outside your remit: provisioning and infrastructure as code, Kubernetes, networking and identity design, CI/CD runners, cluster and broker operations, connector maintenance, security policy, and cost governance settings.</p>
+<p>A handy ladder for the <em>maximum</em> you will usually touch, from lowest to highest involvement:</p>
+<ol type="1">
+<li>Read and query data.</li>
+<li>Build analyses and models in your own sandbox.</li>
+<li>Propose or contribute a transformation model through a pull request.</li>
+<li>Schedule a job using the platform’s templates.</li>
+<li>Co-design a data contract or event schema with the producing team.</li>
+</ol>
+<p>Anything above that is usually a conversation with the platform team, not a task for you.</p>
+</section>
+<section id="when-your-team-is-implementing-a-platform-or-a-vendor-tool" class="level2">
+<h2 class="anchored" data-anchor-id="when-your-team-is-implementing-a-platform-or-a-vendor-tool">When your team is implementing a platform or a vendor tool</h2>
+<p>Sooner or later you will be in the room when a company adopts an A/B testing tool, a customer data platform, a BI product or a feature store. The temptation is either to stay out entirely or to try to run the project. Neither is right. Your job is to represent the data and the decisions.</p>
+<p>Where you add the most value:</p>
+<ul>
+<li><strong>Requirements.</strong> Which metrics, which unit of randomization or analysis, which guardrails, what latency, which segments.</li>
+<li><strong>Data contracts.</strong> Exact event and assignment definitions, timestamps, identity resolution, and how exposure is logged.</li>
+<li><strong>Validation.</strong> Reconcile the tool’s numbers against the warehouse, run A/A tests, check sample-ratio mismatch, and stress the edge cases.</li>
+<li><strong>Methodology review.</strong> Is the statistical engine doing what it claims: variance reduction, sequential testing, multiple comparisons, novelty effects?</li>
+<li><strong>Vendor questions.</strong> Can raw assignment and exposure data be exported to our warehouse? Can we reproduce the headline numbers independently? What happens to history if we leave?</li>
+</ul>
+<p>Where you step back: hosting, SSO and security review, contract negotiation, rollout engineering. Give input on the technical criteria, then let the owners own it.</p>
+</section>
+<section id="what-to-really-know-without-becoming-a-mooc-jockey" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-really-know-without-becoming-a-mooc-jockey">What to really know without becoming a MOOC jockey</h2>
+<p>You do not need a certification in every logo on the architecture diagram. You need a small set of things deep, and a larger set shallow and on demand.</p>
+<p>Go deep on:</p>
+<ul>
+<li>SQL: window functions, CTEs, joins and grain, and how to read a query plan.</li>
+<li>One modeling idea well: grain, keys, dimensions versus facts, slowly changing attributes.</li>
+<li>Data quality instincts: freshness, completeness, uniqueness, and “does this number reconcile with that one?”.</li>
+<li>Git and a pull-request workflow.</li>
+<li>Cost awareness: what makes a query or job expensive.</li>
+</ul>
+<p>Stay literate, not expert, in:</p>
+<ul>
+<li>The flow in the diagram above, and where each tool in your company sits on it.</li>
+<li>How to read a DAG and a lineage graph.</li>
+<li>Governance, data mesh, semantic layers and the medallion pattern: what they are and where they live, covered in the companion article <a href="../projects/data-meaning-layer.html">The meaning layer of a data platform</a>.</li>
+<li>Enough cloud vocabulary to talk to platform and security people.</li>
+</ul>
+<p>A good rule: learn the next layer down only when a concrete project pulls you into it, time-box it, and write down what you learned. If you cannot name the project that needs it, it is a hobby — a perfectly good one, but not part of your job.</p>
+</section>
+<section id="the-takeaway" class="level2">
+<h2 class="anchored" data-anchor-id="the-takeaway">The takeaway</h2>
+<p>Your leverage is not in owning more of the platform; it is in understanding it well enough to ask for the right thing, to trust or distrust a number quickly, and to turn the data you are given into decisions. Build prototypes, not parallel worlds, and be the colleague the platform team is glad to hear from.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/joakft\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Joaquin Fernandez Tapia</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

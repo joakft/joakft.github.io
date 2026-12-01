@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-01">
+<meta name="description" content="A plain-language map of the ideas that decide what data means and who may use it, sorted by what they decide, where they live relative to the platform, and what they ask of an analyst.">
+
+<title>The meaning layer of a data platform – Joaquin Fernandez Tapia</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bd72eaefe38e9717bc96f08720426bbe.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e60d20a48455df38f2715d91aace9c86.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Joaquin Fernandez Tapia</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Profile</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../projects.html"> 
+<span class="menu-text">Projects &amp; Articles</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../links.html"> 
+<span class="menu-text">Links</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/joakft"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/joaquinfernandez-tapia-07493b199"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The meaning layer of a data platform</h1>
+<p class="subtitle lead">Governance, data mesh, semantic layers and the medallion pattern: where each one lives, who owns it, and what it changes for your job.</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">governance</div>
+    <div class="quarto-category">semantic-layer</div>
+    <div class="quarto-category">data-mesh</div>
+    <div class="quarto-category">medallion</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A plain-language map of the ideas that decide what data means and who may use it, sorted by what they decide, where they live relative to the platform, and what they ask of an analyst.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 1, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/dp-meaning-hero.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+<p>Platform engineers move and store data. A second set of ideas decides whether that data can be trusted and used: what a number means, who is allowed to see it, who is responsible when it is wrong, and how all of that is divided between teams. Governance, semantic layers, the medallion pattern, data products and data mesh all live there.</p>
+<p>They are easy to find confusing. They come from different eras and different vendors, they overlap, and each is described as both a technology and an organizational idea. This article sorts them by the question each answers, says where each lives relative to the platform, and spells out what each asks of someone whose job is analysis, science or decisions. It is the companion to <a href="../projects/data-platforms-for-analysts.html">what an analyst actually needs to know about data platforms</a>.</p>
+<p>The short version: <strong>these ideas are mostly decisions about definitions and people, and the platform is where they are enforced.</strong> Your job is to be a sharp user of them and, in a few places, an owner.</p>
+<section id="two-questions-behind-the-jargon" class="level2">
+<h2 class="anchored" data-anchor-id="two-questions-behind-the-jargon">Two questions behind the jargon</h2>
+<p>Almost every term answers one of two questions:</p>
+<ul>
+<li><strong>What does this data mean, and can I rely on it?</strong> Medallion layers, semantic layers, data products and contracts, catalogs and lineage.</li>
+<li><strong>Who may do what with it, and who answers for it?</strong> Governance, ownership, data mesh.</li>
+</ul>
+<p>The first is about <em>meaning</em>. The second is about <em>rules and responsibility</em>. A platform can host and enforce both, but it cannot decide either: a warehouse does not know what an active customer is, or whether marketing may see email addresses.</p>
+<p>That also answers the usual confusion about whether these things live inside or outside the platform. The <em>decisions</em> live outside it, in the organization and in the analytics layer. The <em>enforcement</em> lives inside it, in access controls, tests and tooling. When someone says “we need governance”, the useful follow-up is always: who decides, and where is it enforced?</p>
+</section>
+<section id="a-map-where-each-idea-lives" class="level2">
+<h2 class="anchored" data-anchor-id="a-map-where-each-idea-lives">A map: where each idea lives</h2>
+<p>The diagram shows the usual flow from sources to consumers, who typically owns each stretch, and the rails that cut across all of it.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/dp-medallion.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<p>The same information as a table, with the column that matters most for you last:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>The question it answers</th>
+<th>Decided by</th>
+<th>Lives in</th>
+<th>Your part</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Medallion layers</td>
+<td>How does raw data become usable?</td>
+<td>Data engineering and analytics engineering</td>
+<td>The warehouse or lakehouse, and the transformation code</td>
+<td>Query the right layer; own gold models if you are on the analytics side</td>
+</tr>
+<tr class="even">
+<td>Semantic layer</td>
+<td>What does this metric mean, everywhere?</td>
+<td>Metric owners in analytics, finance and product</td>
+<td>A definition layer on top of gold tables</td>
+<td>Define, review and validate metrics</td>
+</tr>
+<tr class="odd">
+<td>Data products and contracts</td>
+<td>What can I rely on from this dataset?</td>
+<td>The producing team, with its consumers</td>
+<td>A contract in code, between producer and consumer</td>
+<td>Say what you need, review changes, add tests</td>
+</tr>
+<tr class="even">
+<td>Catalog, lineage, observability</td>
+<td>Where does this come from, and is it healthy?</td>
+<td>The platform team picks tools; everyone fills them</td>
+<td>Platform tooling</td>
+<td>Use it daily, write descriptions, certify datasets</td>
+</tr>
+<tr class="odd">
+<td>Governance</td>
+<td>Who may do what, and who answers for it?</td>
+<td>Security, legal, privacy and data leadership</td>
+<td>Policy in the organization, enforcement in the platform</td>
+<td>Request access properly, handle personal data correctly</td>
+</tr>
+<tr class="even">
+<td>Data mesh</td>
+<td>Who owns which data?</td>
+<td>Company leadership</td>
+<td>The org chart, supported by a self-serve platform</td>
+<td>Possibly sit in a domain team and own its data products</td>
+</tr>
+</tbody>
+</table>
+<p>Read the “decided by” column: it is almost entirely people. That is where most of the difficulty is.</p>
+</section>
+<section id="the-medallion-pattern-layers-of-trust" class="level2">
+<h2 class="anchored" data-anchor-id="the-medallion-pattern-layers-of-trust">The medallion pattern: layers of trust</h2>
+<p>The medallion pattern organizes data into layers that get progressively more refined. The names <em>bronze</em>, <em>silver</em> and <em>gold</em> were popularised by Databricks, but the idea is older and widespread: dbt projects use staging, intermediate and marts for the same job, and plenty of companies say raw, core and curated. The names are not a standard. Learn your company’s.</p>
+<ul>
+<li><strong>Bronze</strong> is data as it landed: append-only, with duplicates and late events, with its history preserved. No business logic.</li>
+<li><strong>Silver</strong> is cleaned and conformed: typed, deduplicated, standard keys, sensitive fields handled. Still close to the source, but trustworthy at row level.</li>
+<li><strong>Gold</strong> is built for use: business definitions applied, stable names, aggregates and marts that answer common questions.</li>
+</ul>
+<p>Here is one order event moving through the layers:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>What an order looks like</th>
+<th>Typical rules</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bronze</td>
+<td>JSON events exactly as received, duplicates and late updates included</td>
+<td>Append only, keep everything, no business logic</td>
+</tr>
+<tr class="even">
+<td>Silver</td>
+<td>One row per order, typed, deduplicated, currency normalized</td>
+<td>Quality checks, standard keys, documented columns</td>
+</tr>
+<tr class="odd">
+<td>Gold</td>
+<td>Daily net revenue per market, refunds netted</td>
+<td>Business definitions, stable names, owned and tested</td>
+</tr>
+</tbody>
+</table>
+<p>The silver step is often a few lines of SQL. In warehouses that support <code>QUALIFY</code>, deduplication looks like this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- silver: one row per order, the latest version wins</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">create</span> <span class="kw">or</span> <span class="kw">replace</span> <span class="kw">table</span> silver.orders <span class="kw">as</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">select</span> <span class="op">*</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">from</span> bronze.order_events</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>qualify <span class="fu">row_number</span>() <span class="kw">over</span> (</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">partition</span> <span class="kw">by</span> order_id</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">order</span> <span class="kw">by</span> updated_at <span class="kw">desc</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>) <span class="op">=</span> <span class="dv">1</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Who owns what.</strong> Bronze and most of silver usually belong to data engineering. Gold belongs to analytics engineering or, in a mesh, to the business domain. The handover between silver and gold is the line that matters for you, and it is blurrier than the diagram suggests.</p>
+<p><strong>Which layer to query.</strong> Default to gold. Go to silver when gold dropped detail you need, for example row-level data for an experiment analysis. Go to bronze to investigate a discrepancy, not to build recurring analyses. If you need bronze regularly, something is missing upstream and the right move is to ask for it.</p>
+<p><strong>The failure mode.</strong> Layers become labels when every team builds its own “gold” straight from bronze. The pattern only helps when each layer has an owner, a contract with the next layer and tests that run.</p>
+</section>
+<section id="the-semantic-layer-one-definition-many-consumers" class="level2">
+<h2 class="anchored" data-anchor-id="the-semantic-layer-one-definition-many-consumers">The semantic layer: one definition, many consumers</h2>
+<p>Every company has a version of this meeting: three dashboards show three different revenue figures, and everyone is technically right. A semantic layer (also called a metrics layer) exists to end it. It is a place where business concepts are defined once, as code, and every consumer asks it for the metric instead of re-implementing it.</p>
+<p>A definition states more than a formula. Here is an illustrative one, not the syntax of any particular tool:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">metric</span><span class="kw">:</span><span class="at"> net_revenue</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">description</span><span class="kw">:</span><span class="at"> Revenue from completed orders, net of refunds.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">owner</span><span class="kw">:</span><span class="at"> finance-analytics</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span><span class="kw">:</span><span class="at"> gold.orders_daily</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">expression</span><span class="kw">:</span><span class="at"> sum(gross_amount) - sum(refund_amount)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">time_dimension</span><span class="kw">:</span><span class="at"> order_date</span><span class="co">        # event time, UTC</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">dimensions</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">market</span><span class="kw">,</span><span class="at"> channel</span><span class="kw">,</span><span class="at"> platform</span><span class="kw">]</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">filters</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">is_test_order =</span><span class="ch"> false</span><span class="kw">]</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">caveats</span><span class="kw">:</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Refunds are booked on the refund date, not the order date.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>It sits between the gold tables and the tools that read them: BI products, notebooks, APIs and, increasingly, AI assistants that answer questions in natural language. Those assistants tend to be more reliable when they query defined metrics than when they guess joins and filters from table names.</p>
+<p><strong>Where it lives.</strong> It is hosted on the platform, but it is analytics work. Implementations include the dbt Semantic Layer (MetricFlow), Cube, LookML in Looker and AtScale, and warehouse vendors are adding native versions. It differs from a dbt model: a model builds a table; a semantic layer defines how to <em>query</em> tables.</p>
+<p><strong>Your part.</strong> This is one of the places an analyst should own things. A good definition names an owner, the formula, the grain, the time semantics (event time or processing time), the filters, the known caveats, and how it was validated against a source of truth.</p>
+<p><strong>Limits to know.</strong></p>
+<ul>
+<li>It does not fix a wrong grain or a bad join; it makes them consistent everywhere.</li>
+<li>Ratios and distinct counts are not additive, so a metric defined for one slice cannot just be summed across slices.</li>
+<li>Experiment analysis usually needs row-level data, not pre-aggregated metrics, so the semantic layer complements it rather than replacing it.</li>
+<li>A semantic layer that lives inside one BI tool locks the definitions to that tool.</li>
+</ul>
+</section>
+<section id="data-products-and-data-contracts" class="level2">
+<h2 class="anchored" data-anchor-id="data-products-and-data-contracts">Data products and data contracts</h2>
+<p>A <strong>data product</strong> is a dataset treated like software someone depends on: it has an owner, documentation, a promised freshness and quality, a versioned interface and a way to be found. A <strong>data contract</strong> is the written agreement behind it, between the team that produces data and the teams that consume it.</p>
+<p>Contracts matter most at the first boundary, where application events leave the product and enter the data platform. Without one, a developer renames a field, nobody is told, and last month’s experiment dashboard quietly breaks. An illustrative contract for one event:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">event</span><span class="kw">:</span><span class="at"> order_completed</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">owner</span><span class="kw">:</span><span class="at"> checkout-team</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">version</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">fields</span><span class="kw">:</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">order_id</span><span class="kw">:</span><span class="at">    </span><span class="kw">{</span><span class="fu">type</span><span class="kw">:</span><span class="at"> string</span><span class="kw">,</span><span class="at"> </span><span class="fu">required</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="kw">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">amount</span><span class="kw">:</span><span class="at">      </span><span class="kw">{</span><span class="fu">type</span><span class="kw">:</span><span class="at"> decimal</span><span class="kw">,</span><span class="at"> </span><span class="fu">unit</span><span class="kw">:</span><span class="at"> EUR</span><span class="kw">,</span><span class="at"> </span><span class="fu">required</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="kw">}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">user_id</span><span class="kw">:</span><span class="at">     </span><span class="kw">{</span><span class="fu">type</span><span class="kw">:</span><span class="at"> string</span><span class="kw">,</span><span class="at"> </span><span class="fu">pii</span><span class="kw">:</span><span class="at"> pseudonymous</span><span class="kw">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">occurred_at</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">type</span><span class="kw">:</span><span class="at"> timestamp</span><span class="kw">,</span><span class="at"> </span><span class="fu">tz</span><span class="kw">:</span><span class="at"> UTC</span><span class="kw">}</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">delivery</span><span class="kw">:</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">freshness</span><span class="kw">:</span><span class="at"> 15 minutes</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">completeness</span><span class="kw">:</span><span class="at"> </span><span class="st">"&gt;= 99.5% of orders"</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">breaking_changes</span><span class="kw">:</span><span class="at"> announce 30 days ahead</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Where it lives.</strong> At the boundary between producers (software engineering) and consumers (analytics), kept as code and checked automatically: schema validation at ingestion, tests in the pipeline, a review step when a contract changes.</p>
+<p><strong>Your part.</strong> Say what you need, ideally before the event exists. Experimentation is the clearest case: assignment and exposure events need a precise definition, because every treatment effect estimate depends on them. Review proposed changes, and add tests for the properties your analyses rely on.</p>
+</section>
+<section id="catalogs-lineage-and-observability" class="level2">
+<h2 class="anchored" data-anchor-id="catalogs-lineage-and-observability">Catalogs, lineage and observability</h2>
+<p>Three tools answer three questions you ask every week:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Tool</th>
+<th>Examples</th>
+<th>Your move</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Where is this data and what does it mean?</td>
+<td>Data catalog</td>
+<td>DataHub, Collibra, Atlan, Unity Catalog, dbt docs</td>
+<td>Search first; write descriptions for what you build</td>
+</tr>
+<tr class="even">
+<td>What does this depend on, and what depends on it?</td>
+<td>Lineage</td>
+<td>Usually part of the catalog or the transformation tool</td>
+<td>Check it before changing or retiring anything</td>
+</tr>
+<tr class="odd">
+<td>Is it healthy right now?</td>
+<td>Observability</td>
+<td>Freshness, volume and schema checks, alerting</td>
+<td>Know which datasets your decisions depend on and whether they are monitored</td>
+</tr>
+</tbody>
+</table>
+<p>The tools are platform choices, but they are only as good as the people filling them. A catalog nobody updates is worse than none, because it looks authoritative.</p>
+</section>
+<section id="governance-rules-enforcement-and-people" class="level2">
+<h2 class="anchored" data-anchor-id="governance-rules-enforcement-and-people">Governance: rules, enforcement and people</h2>
+<p>Governance is the set of rules, owners and processes that decide who may use which data, for what purpose, and who is accountable for its quality. It has three parts, and confusing them is the main reason it feels opaque:</p>
+<ul>
+<li><strong>Policy</strong> is decided by the organization: security, legal, privacy and data leadership. It says what is allowed. Typical elements are data classification (public, internal, confidential, personal), retention periods, and purpose limits.</li>
+<li><strong>Enforcement</strong> is done by the platform: role-based access, row and column security, masking, tags, audit logs, automated retention. This is the part you see as “I cannot query that table”.</li>
+<li><strong>Stewardship</strong> is done by people: named owners for datasets and definitions who approve access, answer questions and fix problems.</li>
+</ul>
+<p><strong>Personal data in practice.</strong> Privacy regulation, such as GDPR in the EU and LGPD in Brazil, shapes much of this. The ideas that affect analysts are consistent: collect and keep only what you need, use data for the purpose it was collected for, delete it when the retention period ends, and honour requests from individuals. Two points are worth remembering. Pseudonymised data, such as hashed user ids, is still personal data under GDPR; only data that cannot reasonably be tied back to a person is anonymous. And copies count: a personal-data column pasted into a sandbox table is a new place that has to be governed.</p>
+<p><strong>What to do day to day.</strong></p>
+<ul>
+<li>Request access through the proper channel and state the purpose.</li>
+<li>Prefer masked or aggregated views over raw personal data.</li>
+<li>Do not export or copy personal data to places the platform cannot see.</li>
+<li>Know the retention rules for the datasets you use.</li>
+<li>Document the source and owner of what you publish.</li>
+</ul>
+<p>Good governance is felt as speed with safety: access requests resolved in hours, sensitive columns tagged automatically, clear owners. Bad governance is felt as a queue and a shared drive of exceptions. If yours is the second kind, the useful move is to propose small, automatable rules, not to route around them.</p>
+</section>
+<section id="data-mesh-who-owns-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="data-mesh-who-owns-the-data">Data mesh: who owns the data</h2>
+<p>Data mesh is an organizational idea, introduced around 2019 by Zhamak Dehghani, for companies where a single central data team had become a bottleneck. It rests on four principles: domain teams own their data, data is treated as a product, a self-serve platform makes that practical, and governance is federated rather than central.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/dp-topologies.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<p>Three common setups, in rough order of how much ownership is spread out:</p>
+<ul>
+<li><strong>Centralized.</strong> One data team builds everything. Standards are consistent, but every request joins a queue.</li>
+<li><strong>Hub and spoke.</strong> A central platform team sets tools and standards, and analysts are embedded in business domains. This is the most common arrangement in practice.</li>
+<li><strong>Mesh.</strong> Domains own and publish their own data products on a shared self-serve platform, under common rules.</li>
+</ul>
+<p><strong>What it changes for you.</strong> You may sit inside a domain team and own its data products, including their quality and documentation. The central platform team moves from building pipelines to providing tools. Cross-domain questions get harder, because the pieces are owned separately and need shared definitions of things like customer and product.</p>
+<p><strong>Honest caveats.</strong> Mesh is an organizational decision, not a technology you can buy. It needs a mature platform and strong shared standards, or it produces duplicated work and uneven quality. Few companies adopt all four principles; many adopt parts, such as domain-owned models and contracts, and call it a mesh. When someone says “we are moving to a mesh”, ask which of the four principles they mean, and what happens to cross-domain metrics.</p>
+</section>
+<section id="how-one-number-travels" class="level2">
+<h2 class="anchored" data-anchor-id="how-one-number-travels">How one number travels</h2>
+<p>Take a single figure, <em>net revenue per active user</em>, and follow it through everything above.</p>
+<ol type="1">
+<li>The app emits an <code>order_completed</code> event under a <strong>contract</strong> owned by the checkout team.</li>
+<li>Ingestion lands the raw events in <strong>bronze</strong>, history intact.</li>
+<li>Pipelines clean, deduplicate and mask personal fields into <strong>silver</strong>, following <strong>governance</strong> rules for personal data.</li>
+<li>The domain team, under a <strong>mesh</strong> or hub-and-spoke model, builds <strong>gold</strong> daily tables and owns their tests.</li>
+<li>The <strong>semantic layer</strong> defines <code>net_revenue</code> and <code>active_user</code> once, with owners.</li>
+<li>A dashboard, a notebook and an experiment readout all ask the semantic layer for the metric.</li>
+<li><strong>Lineage</strong> records the whole path, the <strong>catalog</strong> describes it, and <strong>observability</strong> alerts if step 2 stops arriving.</li>
+</ol>
+<p>When the number looks wrong, this is also your debugging order: start at the consumer and walk backwards until the definitions and the data stop agreeing.</p>
+</section>
+<section id="influencing-this-layer-from-an-analytics-seat" class="level2">
+<h2 class="anchored" data-anchor-id="influencing-this-layer-from-an-analytics-seat">Influencing this layer from an analytics seat</h2>
+<p>You do not need to own the platform to shape this layer. Moves that tend to work for senior analysts and managers:</p>
+<ul>
+<li><strong>Make metric ownership explicit.</strong> A short registry of the ten metrics decisions depend on, each with a named owner, resolves most disputes.</li>
+<li><strong>Review definitions like code.</strong> A metric change is a pull request with an owner’s approval, not a message in a chat.</li>
+<li><strong>Put quality targets on decision-critical data.</strong> Tie freshness and completeness goals to the decisions that depend on them, and measure incidents by what they delayed or got wrong.</li>
+<li><strong>Ask for contracts early.</strong> The events your experiments rely on should be specified before launch, not after the first broken readout.</li>
+<li><strong>Use lineage before retiring anything.</strong> A deprecation without a lineage check is how a quarterly report disappears.</li>
+<li><strong>Prefer small standards that stick.</strong> A one-page convention people follow beats a policy nobody reads.</li>
+</ul>
+</section>
+<section id="failure-modes-to-recognise" class="level2">
+<h2 class="anchored" data-anchor-id="failure-modes-to-recognise">Failure modes to recognise</h2>
+<ul>
+<li><strong>Governance theatre.</strong> Rules that exist on paper, enforced by nothing, bypassed by everyone.</li>
+<li><strong>Metric sprawl.</strong> Many near-identical definitions with no owner. The symptom is “which revenue?”.</li>
+<li><strong>Gold sprawl.</strong> Every team builds its own curated layer from raw data, and the layers stop meaning anything.</li>
+<li><strong>Mesh-washing.</strong> A reorg and a new vocabulary, with no platform or standards to support it.</li>
+<li><strong>The dumping-ground semantic layer.</strong> Every metric ever requested, none retired, none documented.</li>
+<li><strong>The unloved catalog.</strong> Full of stale descriptions that look authoritative.</li>
+</ul>
+</section>
+<section id="what-to-do-on-monday" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-do-on-monday">What to do on Monday</h2>
+<ol type="1">
+<li>Find out what your company calls its layers, and which one you query most.</li>
+<li>Pick your three most important metrics and find who owns each definition.</li>
+<li>Open one lineage graph for a table you rely on and read it end to end.</li>
+<li>Learn how to request access, how long it takes, and which columns are tagged as personal.</li>
+<li>Write one metric definition using the checklist above, and have its owner review it.</li>
+<li>Ask what contract exists for the event your next experiment depends on.</li>
+<li>Resist building a private version of any of this. Improve the shared one.</li>
+</ol>
+</section>
+<section id="the-takeaway" class="level2">
+<h2 class="anchored" data-anchor-id="the-takeaway">The takeaway</h2>
+<p>The platform stores and moves data; this layer decides what it means and who may use it. Most of it is decisions about definitions and people, enforced by tools. Know where each idea lives, own the parts that sit on the analytics side, and be a precise, patient customer of the rest.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/joakft\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Joaquin Fernandez Tapia</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

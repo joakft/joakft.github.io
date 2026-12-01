@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6fc"/><stop offset="1" stop-color="#dde6f5"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cf0"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a6fe0" stop-opacity=".35"/><stop offset="1" stop-color="#3a6fe0" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#3a5082" fill-opacity=".16"/></pattern>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#243a78" flood-opacity=".2"/></filter>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <rect width="600" height="400" fill="url(#dots)"/>
+  <ellipse cx="470" cy="190" rx="150" ry="140" fill="url(#glow)"/>
+  <g font-family="Menlo, Consolas, monospace" text-anchor="middle">
+    <!-- edges -->
+    <g fill="none" stroke="#b6c0d4" stroke-width="2.2">
+      <path d="M96 88 C 150 88 150 120 190 120"/><path d="M96 152 C 150 152 150 120 190 120"/>
+      <path d="M96 152 C 150 152 150 190 190 190"/><path d="M96 216 C 150 216 150 190 190 190"/>
+      <path d="M96 280 C 150 280 150 260 190 260"/><path d="M96 216 C 150 216 150 260 190 260"/>
+      <path d="M236 120 C 290 120 290 155 334 155"/><path d="M236 190 C 290 190 290 155 334 155"/>
+      <path d="M236 190 C 290 190 290 225 334 225"/><path d="M236 260 C 290 260 290 225 334 225"/>
+    </g>
+    <g fill="none" stroke="#3a6fe0" stroke-width="3">
+      <path d="M236 190 C 290 190 290 155 334 155"/>
+      <path d="M380 155 C 420 155 430 112 462 112"/><path d="M380 155 C 420 155 430 196 462 196"/>
+      <path d="M380 225 C 420 225 430 196 462 196"/><path d="M380 225 C 420 225 430 282 462 282"/>
+    </g>
+    <!-- source nodes -->
+    <g filter="url(#sh)" fill="#ffffff" stroke="#cdd2dc">
+      <rect x="50" y="70" width="46" height="36" rx="8"/><rect x="50" y="134" width="46" height="36" rx="8"/>
+      <rect x="50" y="198" width="46" height="36" rx="8"/><rect x="50" y="262" width="46" height="36" rx="8"/>
+    </g>
+    <!-- staging -->
+    <g filter="url(#sh)" fill="#e9edf5" stroke="#cdd2dc">
+      <rect x="190" y="102" width="46" height="36" rx="8"/><rect x="190" y="172" width="46" height="36" rx="8"/><rect x="190" y="242" width="46" height="36" rx="8"/>
+    </g>
+    <!-- marts -->
+    <g filter="url(#sh)" fill="#ffffff" stroke="#3a6fe0" stroke-width="2">
+      <rect x="334" y="137" width="46" height="36" rx="8"/><rect x="334" y="207" width="46" height="36" rx="8"/>
+    </g>
+    <!-- metrics -->
+    <g filter="url(#sh)" fill="url(#blue)">
+      <rect x="462" y="90" width="96" height="44" rx="10"/><rect x="462" y="174" width="96" height="44" rx="10"/><rect x="462" y="260" width="96" height="44" rx="10"/>
+    </g>
+    <g font-size="12" fill="#ffffff" font-weight="700">
+      <text x="510" y="117">revenue</text><text x="510" y="201">retention</text><text x="510" y="287">lift</text>
+    </g>
+    <g font-size="11" fill="#7b8191">
+      <text x="73" y="338">sources</text><text x="213" y="338">staging</text><text x="357" y="338">marts</text><text x="510" y="338">metrics</text>
+    </g>
+    <text x="300" y="46" font-size="12" fill="#5d6577">dbt · tests · orchestration</text>
+  </g>
+</svg>
