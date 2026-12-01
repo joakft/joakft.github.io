@@ -1,0 +1,274 @@
+// Shared layout/typography rules. Colours come from the palette variables
+// defined in styles-light.scss / styles-dark.scss.
+
+html,
+body {
+  background: $bg;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  letter-spacing: -0.005em;
+}
+/* very faint warm wash at the top of each page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 420px;
+  background: radial-gradient(60% 100% at 50% 0%, $glow, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+#quarto-content,
+.nav-footer {
+  position: relative;
+  z-index: 1;
+}
+::selection {
+  background: $selection;
+}
+
+/* Navbar */
+.navbar {
+  background: rgba($bg, 0.8) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid $line;
+}
+.navbar-brand,
+.navbar .navbar-title {
+  font-family: $font-family-monospace;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: $fg !important;
+}
+.navbar .nav-link,
+.navbar .quarto-navbar-tools a,
+.navbar .bi {
+  color: $muted !important;
+  font-size: 0.92rem;
+  transition: color 0.15s ease;
+}
+.navbar .nav-link:hover,
+.navbar .nav-link.active,
+.navbar .quarto-navbar-tools a:hover {
+  color: $fg !important;
+}
+.navbar .nav-link.active {
+  font-weight: 500;
+}
+.navbar-toggler {
+  border-color: $line-strong;
+}
+
+/* Footer */
+.nav-footer {
+  border-top: 1px solid $line !important;
+  font-size: 0.85rem;
+  color: $muted;
+}
+.nav-footer a {
+  color: $muted;
+}
+.nav-footer a:hover {
+  color: $fg;
+}
+
+/* Links in prose: quiet underline, accent on hover */
+#quarto-content main a:not(.btn):not(.about-link):not(.nav-link) {
+  text-decoration: underline;
+  text-decoration-color: $line-strong;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+#quarto-content main a:not(.btn):not(.about-link):hover {
+  color: $accent;
+  text-decoration-color: $accent;
+}
+/* No underline inside cards, listings or the category sidebar */
+#quarto-content main .quarto-listing a:not(.btn):not(.about-link):not(.nav-link),
+#quarto-content main .quarto-listing-category a:not(.btn):not(.about-link):not(.nav-link) {
+  text-decoration: none;
+}
+#quarto-content main .quarto-grid-item a:hover,
+#quarto-content main .quarto-listing a:hover {
+  color: $fg;
+}
+
+/* Headings: tiny "// " prefix for a code-comment feel */
+main h2::before {
+  content: "// ";
+  font-family: $font-family-monospace;
+  font-weight: 400;
+  color: $accent;
+  opacity: 0.85;
+}
+main h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid $line;
+  padding-bottom: 0.5rem;
+  margin-top: 2.4rem;
+}
+main h3 {
+  font-size: 1.05rem;
+  color: $fg;
+}
+.quarto-title h1.title,
+main h1.title {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+hr {
+  border-color: $line;
+  opacity: 1;
+}
+
+/* Code */
+code {
+  font-size: 0.85em;
+}
+pre {
+  border: 1px solid $line;
+  border-radius: 10px;
+}
+
+/* Listing cards (Projects & Articles) */
+.quarto-grid-item {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: none;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.quarto-grid-item:hover {
+  border-color: $line-strong;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -18px $shadow;
+}
+.quarto-grid-item .card-img-top {
+  padding: 0;
+  border-bottom: 1px solid $line;
+}
+.quarto-grid-item .card-title,
+.quarto-grid-item .listing-title {
+  color: $fg;
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+.quarto-grid-item .card-subtitle,
+.quarto-grid-item .listing-description,
+.quarto-grid-item .card-text,
+.quarto-grid-item .listing-date {
+  color: $muted;
+}
+.quarto-grid-item .card-attribution,
+.quarto-grid-item .card-date {
+  font-family: $font-family-monospace;
+  font-size: 0.75rem;
+  color: $muted;
+}
+.quarto-listing-category .category,
+.quarto-listing-category .category:hover {
+  color: $muted;
+}
+.quarto-grid-item .listing-categories .listing-category,
+.listing-category {
+  font-family: $font-family-monospace;
+  font-size: 0.7rem;
+  background: transparent;
+  color: $muted;
+  border: 1px solid $line-strong;
+  border-radius: 999px;
+  padding: 0.12rem 0.6rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.listing-category:hover {
+  color: $accent;
+  border-color: $accent;
+}
+
+/* Profile page */
+.about-entity .about-contents h1.title {
+  font-size: 2.8rem;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.2rem;
+}
+.about-entity .about-contents .quarto-title-banner,
+.about-entity .about-contents p.subtitle {
+  color: $muted;
+  font-size: 1.05rem;
+}
+.about-entity .about-image {
+  border: 1px solid $line-strong;
+}
+.about-entity .about-links {
+  gap: 0.5rem;
+}
+.about-entity .about-links .about-link {
+  border: 1px solid $line-strong;
+  background: transparent;
+  color: $fg;
+  border-radius: 999px;
+  padding: 0.35rem 0.95rem;
+  font-size: 0.88rem;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.about-entity .about-links .about-link:hover {
+  border-color: $muted;
+  background: $surface;
+  color: $fg;
+}
+/* last link (Download CV) is the primary, filled pill */
+.about-entity .about-links .about-link:last-child {
+  background: $cta-bg;
+  border-color: $cta-bg;
+  color: $cta-fg;
+  font-weight: 500;
+}
+.about-entity .about-links .about-link:last-child:hover {
+  opacity: 0.88;
+}
+
+/* Blog listing: deliberately plain */
+#quarto-content .quarto-listing-default .listing-item {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid $line;
+}
+.quarto-listing-default .listing-title {
+  color: $fg;
+}
+
+/* Publications */
+.pub-list,
+.pub-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.pub-list li {
+  padding: 0.95rem 0;
+  border-bottom: 1px solid $line;
+}
+.pub-list .pub-title {
+  font-weight: 500;
+  color: $fg;
+}
+.pub-list .pub-meta {
+  color: $muted;
+  font-size: 0.9rem;
+}
+.pub-year {
+  font-family: $font-family-monospace;
+  color: $accent;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  margin: 1.8rem 0 0.2rem;
+}
+
+blockquote {
+  border-left: 2px solid $accent;
+  color: $muted;
+}

@@ -32,12 +32,11 @@ website:
 format:
   html:
     theme: [cosmo, styles.scss]
-    css: styles.css
+    highlight-style: github
     toc: false
     grid:
       body-width: 900px
-    fontsize: 1.05rem
-    linkcolor: "#3b5bdb"
+    fontsize: 1rem
 
 execute:
   freeze: auto

@@ -14,8 +14,8 @@ posts/*.qmd       → occasional short notes (kept deliberately low-key)
 links.qmd         → static list of external links
 images/           → avatar, favicon, project banner illustrations
 files/cv.pdf      → put your real CV PDF here (linked from the home page)
-styles.scss       → colors/fonts (Bootstrap variables)
-styles.css        → extra styling (card hover effects, etc.)
+styles.scss       → sand/cream palette + fonts (variables at the top)
+_rules.scss       → layout/component styling (navbar, cards, buttons, etc.)
 _quarto.yml       → site config: nav, theme, site title
 ```
 
