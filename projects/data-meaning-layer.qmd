@@ -3,7 +3,7 @@ title: "The meaning layer of a data platform"
 subtitle: "Governance, data mesh, semantic layers and the medallion pattern: where each one lives, who owns it, and what it changes for your job."
 date: 2026-12-01
 image: ../images/dp-meaning-hero.svg
-categories: [data-in-practice, governance, semantic-layer, data-mesh, medallion]
+categories: [engineering-for-data-people, governance, semantic-layer, data-mesh, medallion]
 description: "A plain-language map of the ideas that decide what data means and who may use it, sorted by what they decide, where they live relative to the platform, and what they ask of an analyst."
 ---
 

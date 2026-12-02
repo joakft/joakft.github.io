@@ -3,7 +3,7 @@ title: "From SDLC to ADLC: DevOps, MLOps and the agent lifecycle"
 subtitle: "Four lifecycles, one question: what are you shipping, and how do you know it still works? How each loop changed, and what it does to teams, roles and tools."
 date: 2026-12-02
 image: ../images/lc-hero.svg
-categories: [data-in-practice, devops, mlops, ai-agents, engineering]
+categories: [engineering-for-data-people, devops, mlops, ai-agents, engineering]
 description: "A working map of software, DevOps, ML and agent development lifecycles: what each one added, how AI is changing the first ones, and how the loops show up in teams, roles and technology."
 ---
 

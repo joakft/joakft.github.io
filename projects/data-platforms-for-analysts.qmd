@@ -3,7 +3,7 @@ title: "Data platforms: what an analyst actually needs to know"
 subtitle: "A field guide to the layer under your work — and where your job stops."
 date: 2026-12-01
 image: ../images/dp-hero.svg
-categories: [data-in-practice, data-platforms, analytics-engineering]
+categories: [engineering-for-data-people, data-platforms, analytics-engineering]
 description: "How data reaches the warehouse, who owns what, where an analyst or data scientist's work starts, and how to know enough without becoming a platform tourist."
 ---
 

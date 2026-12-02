@@ -3,7 +3,7 @@ title: "Analytics engineering: pipelines, marts and metrics"
 subtitle: "Snowflake or Databricks, dbt or Spark, cron or Dagster: how the pieces fit, and how stable metrics, ad-hoc questions and A/B tests live on top."
 date: 2026-12-01
 image: ../images/ae-hero.svg
-categories: [data-in-practice, analytics-engineering, dbt, orchestration, metrics]
+categories: [engineering-for-data-people, analytics-engineering, dbt, orchestration, metrics]
 description: "A working map of the analytics engineering stack: warehouses and lakehouses, transformation and orchestration tools, data marts, and how business, product, model and experiment metrics are built, kept stable and handled ad hoc."
 ---
 
