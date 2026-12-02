@@ -32,6 +32,11 @@ design, optimization and stochastic modeling — when they turn out useful
 enough to share. See [Projects & Articles](projects.qmd) for the polished
 ones and [Blog](blog.qmd) for looser, occasional notes.
 
+Lately I write practitioner notes on
+**[data and ML in practice](projects.html#category=data-in-practice)**:
+the platforms, pipelines and lifecycles around analytics and ML work, seen
+from the side of the person who has to make decisions with them.
+
 ## Experience
 
 **Lead Core Data Analytics** · Betclic Group — France

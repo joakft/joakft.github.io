@@ -1,0 +1,183 @@
+---
+title: "From SDLC to ADLC: DevOps, MLOps and the agent lifecycle"
+subtitle: "Four lifecycles, one question: what are you shipping, and how do you know it still works? How each loop changed, and what it does to teams, roles and tools."
+date: 2026-12-02
+image: ../images/lc-hero.svg
+categories: [data-in-practice, devops, mlops, ai-agents, engineering]
+description: "A working map of software, DevOps, ML and agent development lifecycles: what each one added, how AI is changing the first ones, and how the loops show up in teams, roles and technology."
+---
+
+![](../images/lc-hero.svg){fig-align="center" width=70%}
+
+Every development lifecycle exists because the thing being shipped became harder to know. Code you can read. A running system you cannot see without operations. A model behaves according to the data it saw, and an agent behaves according to a prompt, tools, context and a model you do not control. Each step added something that has to be versioned, tested and watched, and each step kept the previous loop underneath.
+
+The short version: **the lifecycles are layers, not replacements. ADLC without DevOps is a demo, and MLOps without software engineering is a notebook with a schedule.** The rest of this article covers what each layer added, what AI changes in the oldest ones, and how it all turns into teams and tools. The data side of the story is in the [platform map](data-platforms-for-analysts.qmd) and the [analytics engineering guide](analytics-engineering-pipelines.qmd).
+
+![](../images/lc-layers.svg){fig-align="center"}
+
+## SDLC: the original loop
+
+The software development life cycle is the sequence every team repeats: requirements, design, build, test, release, maintain. The classic picture is waterfall, each phase finished before the next begins. It is often traced to a 1970 paper by Winston Royce, which presented the sequential model as risky and recommended feedback between phases, so the textbook version is somewhat of a caricature of its source.
+
+Agile (2001) shortened the loop: small increments, working software every few weeks, requirements that change. It fixed the distance between a customer and a developer but left a wall in a different place. Developers were rewarded for shipping change, operations for preventing it, and the handoff between them was a ticket.
+
+Before DevOps, a typical release looked like this: a quarterly deploy window, a runbook of manual steps, a test environment that differed from production in ways nobody had written down, and "works on my machine" as a normal sentence. When it failed, the question was who to blame.
+
+## DevOps: closing the loop
+
+DevOps (the term dates from around 2009) applied the idea that the loop is not finished at release. Software is only done when it runs well for users, so the people who build it should share responsibility for running it. The slogan is Werner Vogels' "you build it, you run it".
+
+The practices that came with it are what most engineers now treat as normal: version control for everything, continuous integration, continuous delivery, infrastructure as code, containers, observability, blameless postmortems. The measure of success moved from "how many features" to **flow and feedback**.
+
+| | Without DevOps | With DevOps |
+|---|---|---|
+| Release | Quarterly, weekend cutover | Many small releases, any weekday |
+| Environments | Hand-built, drifting apart | Defined in code, reproducible |
+| Testing | A manual regression phase near the end | Automated checks on every change |
+| Failure | Found by customers; hunt for who is at fault | Found by monitors; rollback; blameless review |
+| Ownership | Developers hand over to operations | The team owns the service in production |
+| Measure | Features shipped, uptime, separately | Lead time, deploy frequency, change failure rate, time to restore |
+
+The last row is the DORA metrics, from the research program that studied what separates high-performing delivery teams. They are useful because they measure the whole loop instead of one function.
+
+Two common misreadings. "DevOps" is not a team: a team named DevOps that sits between developers and operations rebuilds the wall with a new label. And it is not tooling: a Jenkins server with a six-week approval process is still waterfall. The current evolution is **platform engineering**: a platform team builds an internal paved road (templates, pipelines, environments) so product teams get the DevOps practices without each rebuilding them.
+
+## How AI is changing the SDLC itself
+
+Before getting to new lifecycles, notice that AI is already changing the oldest one. Coding assistants and coding agents write, refactor and test code inside the same loop. It is still the SDLC; the contributor is just fast, tireless and sometimes confidently wrong. The principles that seem to hold up:
+
+1. **Writing gets cheap, verifying gets expensive.** The bottleneck moves from typing to reviewing, testing and understanding. A team that doubles code output without doubling review capacity has a queue, not a speedup.
+2. **Intent becomes the input.** Specifications, acceptance criteria and tests written first are what let an assistant work in a loop and check itself. This is the thinking behind spec-driven development: the clearer the target, the less review it needs.
+3. **Keep changes small.** Assistants can produce enormous diffs. Review cost grows faster than diff size, so small changes and fast pipelines matter more, not less.
+4. **Trust the pipeline, not the author.** Tests, type checks, linters, security scanning and dependency policy apply equally to human and machine changes. Guardrails move into CI.
+5. **A human still owns it.** Someone approves the merge and answers for production. Provenance (what was generated, with which prompt and tool) is increasingly part of the audit trail.
+6. **Context is infrastructure.** Repository docs, conventions, runnable scripts and good test commands are what an agent reads. A repo that is easy for a new hire is easy for an agent.
+
+| Stage | What changes with assistants | What does not |
+|---|---|---|
+| Requirements and design | Faster drafting and option exploration | Deciding what is worth building |
+| Build | Generation, refactoring, migrations | Understanding the system |
+| Test | Generated test cases and fixtures | Checking that tests actually test something |
+| Review | First-pass automated review | Judgment on design, risk and fit |
+| Release and operate | Incident summaries, triage help | Accountability for the outcome |
+
+The evidence on productivity is mixed and context-dependent. Some trials show clear speedups on well-scoped tasks; one 2025 randomized study of experienced open-source developers working in their own mature repositories found them slower with AI tools, while they believed they were faster. Treat each as a data point about a setting and measure your own loop with the DORA metrics before and after.
+
+## ML development cycle and MLOps
+
+Machine learning broke a hidden assumption of software: that behavior is defined by code. In an ML system it is defined by **code, data and a trained model**, and each can change independently.
+
+The classic data science process (CRISP-DM dates from the 1990s) was a loop of business understanding, data preparation, modeling, evaluation and deployment. In practice the "deployment" step was often a notebook or a serialized model thrown over a wall to engineers who rewrote it. A well-known 2015 paper from Google, *Hidden Technical Debt in Machine Learning Systems*, pointed out that the model is a small box in a large system of data collection, features, serving and monitoring.
+
+What goes wrong that did not before:
+
+- **Silent failure.** A model that degrades does not throw an exception. It returns plausible numbers that are wrong.
+- **Training-serving skew.** The features computed in training differ from those computed in production (see [real-time ML data](realtime-ml-data.qmd)).
+- **Drift.** The world changes, so inputs, relationships and labels shift.
+- **Delayed truth.** Outcomes (did the customer churn, did the loan default) arrive weeks later.
+- **Unreproducible experiments.** Without tracking, nobody can say which data and code made the model that is running.
+
+MLOps is DevOps extended to those problems. Google's often-cited framing has three levels: manual everything; an automated training pipeline with continuous training; and CI/CD of the pipelines themselves. The standard components are experiment tracking, data and model versioning, feature management, a model registry, serving, monitoring of inputs and predictions, and retraining triggers.
+
+| | Before MLOps | MLOps | Now, with foundation models |
+|---|---|---|---|
+| Unit of work | Notebook | Versioned pipeline | Often a prompt, an adapter or an API call |
+| Handoff | Rewrite for production | Shared pipeline, model registry | Shared platform and gateway |
+| Testing | Holdout metric once | Metric gates in the pipeline, data tests | Task-level evals, repeated |
+| Release | Replace the file | Shadow, canary, A/B | Same, plus model-version changes from the provider |
+| Monitoring | Rarely | Drift, performance, delayed labels | Quality, cost, safety, latency |
+| Refresh | Manual, when someone remembers | Scheduled or triggered retraining | Prompt, context and model updates |
+
+Two points on "now". Most predictive systems (fraud, ranking, forecasting, pricing) are still classic ML and still need classic MLOps, and many teams call them the revenue-critical ones. And for language-model applications, many teams no longer train: they select, prompt, retrieve and adapt. The training pipeline of MLOps is replaced by the prompt-and-evaluation loop, which is where ADLC starts.
+
+## ADLC: the agent development lifecycle
+
+An **agent** here means a language model running in a loop, choosing actions with tools toward a goal: reading a ticket, querying a database, calling an API, deciding whether it is done. A caveat on the label: ADLC is a young term with no standard definition, and vendors use it differently. I use it for the loop of building, evaluating, releasing and operating such systems, inheriting from both software and ML.
+
+What breaks the assumptions of the earlier lifecycles:
+
+1. **Behavior is configured, not coded.** The prompt, the tool descriptions, the retrieved context and the model together decide what happens. A one-word prompt edit can change behavior more than a code change, so it needs the same review, versioning and pipeline.
+2. **The model is a dependency you do not control.** Providers update and retire model versions. Pin versions and re-run your evaluations before switching, as you would for a database upgrade.
+3. **Non-determinism is the baseline.** The same input can take a different path. A unit test that passes once says little; **evals** run a set of tasks with graders (programmatic checks, rubrics, or a model acting as judge calibrated against humans) and report pass rates over repeated runs.
+4. **Actions have side effects.** An agent that can write to systems has a blast radius. The design questions are permissions, least privilege, sandboxes, approvals for risky steps, budgets and a kill switch. Untrusted content the agent reads (web pages, emails, documents) can carry instructions, so prompt injection is a standard threat to model, not an edge case.
+5. **Cost and latency vary per run.** Tokens and tool calls differ by task, so budgets and timeouts are part of the design.
+6. **Observability means traces.** A log line is not enough; you need the full trajectory of steps, tool calls, inputs, outputs, cost and timing, so a bad run can be replayed and turned into a test.
+7. **Autonomy is a release dial.** You do not ship an agent so much as decide how much it may do alone, per action type, and widen that on evidence.
+
+![](../images/lc-adlc-loop.svg){fig-align="center"}
+
+The inner loop (build, evaluate, fix) runs in minutes to hours. The outer loop (release, observe, learn from failures) runs continuously, and its most valuable output is new eval cases. A team that adds each production failure to its eval set gets a test suite that reflects reality, which is the closest thing agents have to regression tests.
+
+A concrete example: a support agent that handles refund requests.
+
+| Autonomy level | What the agent may do | Gate to the next level |
+|---|---|---|
+| Shadow | Reads tickets, drafts a decision, nothing is sent | Agrees with human agents on most cases, with disagreements reviewed |
+| Assist | Suggests; a human clicks to send | Low override rate, no serious errors over a set period |
+| Act with approval | Issues small refunds; larger ones need approval | Error and cost within budget, audited samples clean |
+| Act | Handles the routine cases alone, escalates the rest | Continuous monitoring; auto-rollback on a quality drop |
+
+Start simple. Many tasks are better solved by a fixed workflow of model calls whose path you control; an agent that decides its own path earns its extra risk only where the path cannot be known in advance. Multi-agent designs multiply every problem above, so add them only when one agent demonstrably cannot do the job.
+
+## The four side by side
+
+| | SDLC | DevOps | MLOps | ADLC |
+|---|---|---|---|---|
+| Ships | Code | Code, running and observed | Code, data and a model | Prompts, tools, context, model, permissions |
+| Changes without a deploy | Nothing | Config, infrastructure | The world: data drifts | The model version, retrieved content, user inputs |
+| Tests | Unit, integration, acceptance | Plus pipelines and canary checks | Plus data tests, metric gates | Evals with graders, repeated runs, red teaming |
+| Release | Version | Continuous, reversible | Shadow, canary, A/B | Staged autonomy |
+| Failure looks like | Exception, wrong output | Outage, slow release | Silent degradation | Plausible but wrong action, cost spike, unsafe step |
+| Feedback loop | Bug reports | Monitors, incidents | Drift, delayed labels | Traces, overrides, user feedback |
+| Typical cadence | Weeks | Hours | Days to weeks | Minutes in the inner loop, continuous outside |
+
+## Teams and roles
+
+The lifecycles move people as well as tools. A rough progression:
+
+| | Typical roles | Team shape |
+|---|---|---|
+| SDLC | Product manager, developers, testers, a release or operations handoff | Functional silos |
+| DevOps | Product team with developers and test engineers; site reliability and platform engineers; security embedded | Stream-aligned product teams on a platform team's paved road |
+| MLOps | Data scientists, ML engineers, data engineers, ML platform engineers, analytics engineers | Data science explores, ML engineering productionizes, platform provides the tooling |
+| ADLC | AI or agent engineers (software engineers who build with models), domain experts who write and grade evals, an AI platform team, security and governance, reliability | Product teams on an AI platform, with a small enabling group spreading practice |
+
+A few patterns worth knowing:
+
+- **Domain experts become test authors.** In ADLC, "what counts as a good answer" is the specification, and the people who know that are the support lead, the underwriter, the clinician. Engineers cannot write the evals alone.
+- **The data scientist's skill moves to measurement.** Designing evals, sampling, judging agreement between graders and humans, and running experiments is the analytics skill set, and it is the scarce one in agent teams.
+- **The AI platform team is a gateway.** It provides model access with logging and spend limits, a shared tracing and eval service, guardrail libraries and approved tools, so each team does not build its own. This follows the platform pattern from DevOps.
+- **The enabling team has a lifespan.** A central center of excellence helps in the first year by spreading practice; kept as the only team allowed to build agents, it becomes a bottleneck.
+- **Titles blur.** ML engineer, AI engineer and software engineer overlap heavily. What matters is who owns the evals, the permissions and the on-call.
+
+The framework behind much of this vocabulary is *Team Topologies* (stream-aligned, platform, enabling and complicated-subsystem teams), which maps well to each lifecycle.
+
+## Technologies
+
+Names churn quickly; the layers and what they do change slowly. Treat these as examples, not endorsements.
+
+| Layer | DevOps | MLOps | ADLC |
+|---|---|---|---|
+| Source and CI | Git, GitHub Actions, GitLab CI, Jenkins | Same, plus data versioning (DVC, lakeFS) | Same, with prompts and eval configs in the repository |
+| Infrastructure | Terraform, Kubernetes, containers | Managed ML platforms (SageMaker, Vertex AI, Databricks), GPUs | Model gateways, hosted model APIs, sandboxes for tool execution |
+| Experiments and tests | Test frameworks | MLflow, Weights & Biases | Eval and tracing tools (Langfuse, LangSmith, Braintrust, promptfoo) and in-house harnesses |
+| Serving | Kubernetes, serverless | KServe, BentoML, managed endpoints | Model APIs, tool servers (such as MCP), agent frameworks and SDKs |
+| Data and context | Databases | Feature stores (Feast, Tecton), warehouses | Retrieval, vector indexes, memory stores |
+| Observability | Prometheus, Grafana, Datadog, OpenTelemetry | Drift and quality monitors (Evidently and others) | Trace platforms, OpenTelemetry conventions for generative AI |
+| Governance | Policy as code, scanning | Model cards, registries | Guardrails, approval flows, audit logs, red teaming |
+
+Two rules help when choosing. Prefer tools that fit the pipeline you already have over a new platform for each lifecycle, since the layers stack. And keep the contract between layers (a trace format, an eval file, a tool schema) in open formats, because the vendor landscape here changes faster than any other part of the stack.
+
+## What to carry forward
+
+- **Keep the earlier loops.** Agents need version control, review, CI and rollback exactly as services do.
+- **Write the eval before the agent.** A target that can be scored is the new definition of done.
+- **Treat prompts, tools and configuration as code.** Review, version and deploy them through the pipeline.
+- **Start at the lowest autonomy that creates value**, and widen it on evidence, per action type.
+- **Give every eval set and every tool permission an owner**, the same way services have on-call owners.
+- **Measure the whole loop.** Keep the DORA metrics, and add eval pass rate, cost per task, escalation rate and human override rate.
+- **Turn every incident into a test.** Production failures are the best eval cases you will get.
+
+Common failure modes: a "DevOps team" that recreates the wall; an MLOps stack with a registry nobody reads; an agent demo with no eval set, judged by vibes; and write permissions granted before read-only mode has proven itself.
+
+For the analyst or data scientist, the useful observation is that each lifecycle left a gap that measurement fills: experiments for models, evals and sampling for agents. The people who are good at deciding whether something worked are not a side role in this story. They are the ones who decide when it can be trusted to run alone.

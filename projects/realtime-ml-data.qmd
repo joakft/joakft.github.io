@@ -3,7 +3,7 @@ title: "Real-time ML data: features, serving and consistency"
 subtitle: "The analytics-engineering problem, redone for models that must answer in milliseconds."
 date: 2026-12-01
 image: ../images/rt-hero.svg
-categories: [machine-learning, feature-stores, streaming]
+categories: [data-in-practice, machine-learning, feature-stores, streaming]
 description: "How features, feature stores, model serving and streaming transformations fit together, and how to keep batch training data and real-time serving consistent. An ML-engineering view of the analytics engineering problem."
 ---
 
