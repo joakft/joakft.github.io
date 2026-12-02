@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360">
+  <rect width="920" height="360" fill="#f4f5f8"/>
+  <g font-family="Menlo, Consolas, monospace" text-anchor="middle">
+    <!-- column headers -->
+    <g font-size="14" font-weight="700" fill="#383a42">
+      <text x="122" y="26">SDLC</text>
+      <text x="347" y="26">DevOps</text>
+      <text x="572" y="26">MLOps</text>
+      <text x="797" y="26" fill="#2b4fa8">ADLC</text>
+    </g>
+    <g font-size="10" fill="#7b8191">
+      <text x="122" y="43">ship code</text>
+      <text x="347" y="43">ship it continuously</text>
+      <text x="572" y="43">ship models</text>
+      <text x="797" y="43">ship behavior</text>
+    </g>
+
+    <!-- rows, bottom to top: y = 62 + (6-i)*43 ; h = 36 -->
+    <!-- row 0: code, tests (y=320) -->
+    <g font-size="11">
+      <rect x="20" y="320" width="205" height="36" rx="7" fill="#e3ebfb" stroke="#3a6fe0"/>
+      <text x="122" y="343" fill="#2b4fa8" font-weight="700">Code · tests</text>
+      <rect x="245" y="320" width="205" height="36" rx="7" fill="#dde2ea"/>
+      <text x="347" y="343" fill="#5d6577">Code · tests</text>
+      <rect x="470" y="320" width="205" height="36" rx="7" fill="#dde2ea"/>
+      <text x="572" y="343" fill="#5d6577">Code · tests</text>
+      <rect x="695" y="320" width="205" height="36" rx="7" fill="#dde2ea"/>
+      <text x="797" y="343" fill="#5d6577">Code · tests</text>
+    </g>
+    <!-- row 1: CI/CD, IaC, monitoring (y=277) -->
+    <g font-size="11">
+      <rect x="245" y="277" width="205" height="36" rx="7" fill="#e3ebfb" stroke="#3a6fe0"/>
+      <text x="347" y="300" fill="#2b4fa8" font-weight="700">CI/CD · IaC · monitoring</text>
+      <rect x="470" y="277" width="205" height="36" rx="7" fill="#dde2ea"/>
+      <text x="572" y="300" fill="#5d6577">CI/CD · IaC · monitoring</text>
+      <rect x="695" y="277" width="205" height="36" rx="7" fill="#dde2ea"/>
+      <text x="797" y="300" fill="#5d6577">CI/CD · IaC · monitoring</text>
+    </g>
+    <!-- row 2: data, features (y=234) -->
+    <g font-size="11">
+      <rect x="470" y="234" width="205" height="36" rx="7" fill="#e3ebfb" stroke="#3a6fe0"/>
+      <text x="572" y="257" fill="#2b4fa8" font-weight="700">Data · features</text>
+      <rect x="695" y="234" width="205" height="36" rx="7" fill="#dde2ea"/>
+      <text x="797" y="257" fill="#5d6577">Data · features</text>
+    </g>
+    <!-- row 3: model, experiments, drift (y=191) -->
+    <g font-size="11">
+      <rect x="470" y="191" width="205" height="36" rx="7" fill="#e3ebfb" stroke="#3a6fe0"/>
+      <text x="572" y="214" fill="#2b4fa8" font-weight="700">Model · experiments · drift</text>
+      <rect x="695" y="191" width="205" height="36" rx="7" fill="#dde2ea"/>
+      <text x="797" y="214" fill="#5d6577">Model · experiments · drift</text>
+    </g>
+    <!-- row 4: prompts, context (y=148) -->
+    <g font-size="11">
+      <rect x="695" y="148" width="205" height="36" rx="7" fill="#3a6fe0"/>
+      <text x="797" y="171" fill="#ffffff" font-weight="700">Prompts · context</text>
+    </g>
+    <!-- row 5: tools, permissions (y=105) -->
+    <g font-size="11">
+      <rect x="695" y="105" width="205" height="36" rx="7" fill="#3a6fe0"/>
+      <text x="797" y="128" fill="#ffffff" font-weight="700">Tools · permissions</text>
+    </g>
+    <!-- row 6: evals, traces (y=62) -->
+    <g font-size="11">
+      <rect x="695" y="62" width="205" height="36" rx="7" fill="#3a6fe0"/>
+      <text x="797" y="85" fill="#ffffff" font-weight="700">Evals · traces · autonomy</text>
+    </g>
+
+    <!-- annotations -->
+    <text x="20" y="85" font-size="10" fill="#7b8191" text-anchor="start">blue = new at this stage</text>
+    <text x="20" y="100" font-size="10" fill="#7b8191" text-anchor="start">grey = carried over</text>
+  </g>
+</svg>

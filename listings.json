@@ -1,13 +1,8 @@
 [
   {
-    "listing": "/blog.html",
-    "items": [
-      "/posts/example-post.html"
-    ]
-  },
-  {
     "listing": "/projects.html",
     "items": [
+      "/projects/sdlc-to-adlc-lifecycles.html",
       "/projects/analytics-engineering-pipelines.html",
       "/projects/data-meaning-layer.html",
       "/projects/data-platforms-for-analysts.html",
@@ -15,6 +10,12 @@
       "/projects/causal-pricing.html",
       "/projects/experimentation-platform.html",
       "/projects/optimal-stopping-control.html"
+    ]
+  },
+  {
+    "listing": "/blog.html",
+    "items": [
+      "/posts/example-post.html"
     ]
   }
 ]

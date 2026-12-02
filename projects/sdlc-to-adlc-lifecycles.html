@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.24">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-02">
+<meta name="description" content="A working map of software, DevOps, ML and agent development lifecycles: what each one added, how AI is changing the first ones, and how the loops show up in teams, roles and technology.">
+
+<title>From SDLC to ADLC: DevOps, MLOps and the agent lifecycle – Joaquin Fernandez Tapia</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bd72eaefe38e9717bc96f08720426bbe.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e60d20a48455df38f2715d91aace9c86.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Joaquin Fernandez Tapia</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Profile</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../projects.html"> 
+<span class="menu-text">Projects &amp; Articles</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../links.html"> 
+<span class="menu-text">Links</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/joakft"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/joaquinfernandez-tapia-07493b199"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">From SDLC to ADLC: DevOps, MLOps and the agent lifecycle</h1>
+<p class="subtitle lead">Four lifecycles, one question: what are you shipping, and how do you know it still works? How each loop changed, and what it does to teams, roles and tools.</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">data-in-practice</div>
+    <div class="quarto-category">devops</div>
+    <div class="quarto-category">mlops</div>
+    <div class="quarto-category">ai-agents</div>
+    <div class="quarto-category">engineering</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A working map of software, DevOps, ML and agent development lifecycles: what each one added, how AI is changing the first ones, and how the loops show up in teams, roles and technology.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 2, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/lc-hero.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+<p>Every development lifecycle exists because the thing being shipped became harder to know. Code you can read. A running system you cannot see without operations. A model behaves according to the data it saw, and an agent behaves according to a prompt, tools, context and a model you do not control. Each step added something that has to be versioned, tested and watched, and each step kept the previous loop underneath.</p>
+<p>The short version: <strong>the lifecycles are layers, not replacements. ADLC without DevOps is a demo, and MLOps without software engineering is a notebook with a schedule.</strong> The rest of this article covers what each layer added, what AI changes in the oldest ones, and how it all turns into teams and tools. The data side of the story is in the <a href="../projects/data-platforms-for-analysts.html">platform map</a> and the <a href="../projects/analytics-engineering-pipelines.html">analytics engineering guide</a>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/lc-layers.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<section id="sdlc-the-original-loop" class="level2">
+<h2 class="anchored" data-anchor-id="sdlc-the-original-loop">SDLC: the original loop</h2>
+<p>The software development life cycle is the sequence every team repeats: requirements, design, build, test, release, maintain. The classic picture is waterfall, each phase finished before the next begins. It is often traced to a 1970 paper by Winston Royce, which presented the sequential model as risky and recommended feedback between phases, so the textbook version is somewhat of a caricature of its source.</p>
+<p>Agile (2001) shortened the loop: small increments, working software every few weeks, requirements that change. It fixed the distance between a customer and a developer but left a wall in a different place. Developers were rewarded for shipping change, operations for preventing it, and the handoff between them was a ticket.</p>
+<p>Before DevOps, a typical release looked like this: a quarterly deploy window, a runbook of manual steps, a test environment that differed from production in ways nobody had written down, and “works on my machine” as a normal sentence. When it failed, the question was who to blame.</p>
+</section>
+<section id="devops-closing-the-loop" class="level2">
+<h2 class="anchored" data-anchor-id="devops-closing-the-loop">DevOps: closing the loop</h2>
+<p>DevOps (the term dates from around 2009) applied the idea that the loop is not finished at release. Software is only done when it runs well for users, so the people who build it should share responsibility for running it. The slogan is Werner Vogels’ “you build it, you run it”.</p>
+<p>The practices that came with it are what most engineers now treat as normal: version control for everything, continuous integration, continuous delivery, infrastructure as code, containers, observability, blameless postmortems. The measure of success moved from “how many features” to <strong>flow and feedback</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Without DevOps</th>
+<th>With DevOps</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Release</td>
+<td>Quarterly, weekend cutover</td>
+<td>Many small releases, any weekday</td>
+</tr>
+<tr class="even">
+<td>Environments</td>
+<td>Hand-built, drifting apart</td>
+<td>Defined in code, reproducible</td>
+</tr>
+<tr class="odd">
+<td>Testing</td>
+<td>A manual regression phase near the end</td>
+<td>Automated checks on every change</td>
+</tr>
+<tr class="even">
+<td>Failure</td>
+<td>Found by customers; hunt for who is at fault</td>
+<td>Found by monitors; rollback; blameless review</td>
+</tr>
+<tr class="odd">
+<td>Ownership</td>
+<td>Developers hand over to operations</td>
+<td>The team owns the service in production</td>
+</tr>
+<tr class="even">
+<td>Measure</td>
+<td>Features shipped, uptime, separately</td>
+<td>Lead time, deploy frequency, change failure rate, time to restore</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is the DORA metrics, from the research program that studied what separates high-performing delivery teams. They are useful because they measure the whole loop instead of one function.</p>
+<p>Two common misreadings. “DevOps” is not a team: a team named DevOps that sits between developers and operations rebuilds the wall with a new label. And it is not tooling: a Jenkins server with a six-week approval process is still waterfall. The current evolution is <strong>platform engineering</strong>: a platform team builds an internal paved road (templates, pipelines, environments) so product teams get the DevOps practices without each rebuilding them.</p>
+</section>
+<section id="how-ai-is-changing-the-sdlc-itself" class="level2">
+<h2 class="anchored" data-anchor-id="how-ai-is-changing-the-sdlc-itself">How AI is changing the SDLC itself</h2>
+<p>Before getting to new lifecycles, notice that AI is already changing the oldest one. Coding assistants and coding agents write, refactor and test code inside the same loop. It is still the SDLC; the contributor is just fast, tireless and sometimes confidently wrong. The principles that seem to hold up:</p>
+<ol type="1">
+<li><strong>Writing gets cheap, verifying gets expensive.</strong> The bottleneck moves from typing to reviewing, testing and understanding. A team that doubles code output without doubling review capacity has a queue, not a speedup.</li>
+<li><strong>Intent becomes the input.</strong> Specifications, acceptance criteria and tests written first are what let an assistant work in a loop and check itself. This is the thinking behind spec-driven development: the clearer the target, the less review it needs.</li>
+<li><strong>Keep changes small.</strong> Assistants can produce enormous diffs. Review cost grows faster than diff size, so small changes and fast pipelines matter more, not less.</li>
+<li><strong>Trust the pipeline, not the author.</strong> Tests, type checks, linters, security scanning and dependency policy apply equally to human and machine changes. Guardrails move into CI.</li>
+<li><strong>A human still owns it.</strong> Someone approves the merge and answers for production. Provenance (what was generated, with which prompt and tool) is increasingly part of the audit trail.</li>
+<li><strong>Context is infrastructure.</strong> Repository docs, conventions, runnable scripts and good test commands are what an agent reads. A repo that is easy for a new hire is easy for an agent.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>What changes with assistants</th>
+<th>What does not</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Requirements and design</td>
+<td>Faster drafting and option exploration</td>
+<td>Deciding what is worth building</td>
+</tr>
+<tr class="even">
+<td>Build</td>
+<td>Generation, refactoring, migrations</td>
+<td>Understanding the system</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td>Generated test cases and fixtures</td>
+<td>Checking that tests actually test something</td>
+</tr>
+<tr class="even">
+<td>Review</td>
+<td>First-pass automated review</td>
+<td>Judgment on design, risk and fit</td>
+</tr>
+<tr class="odd">
+<td>Release and operate</td>
+<td>Incident summaries, triage help</td>
+<td>Accountability for the outcome</td>
+</tr>
+</tbody>
+</table>
+<p>The evidence on productivity is mixed and context-dependent. Some trials show clear speedups on well-scoped tasks; one 2025 randomized study of experienced open-source developers working in their own mature repositories found them slower with AI tools, while they believed they were faster. Treat each as a data point about a setting and measure your own loop with the DORA metrics before and after.</p>
+</section>
+<section id="ml-development-cycle-and-mlops" class="level2">
+<h2 class="anchored" data-anchor-id="ml-development-cycle-and-mlops">ML development cycle and MLOps</h2>
+<p>Machine learning broke a hidden assumption of software: that behavior is defined by code. In an ML system it is defined by <strong>code, data and a trained model</strong>, and each can change independently.</p>
+<p>The classic data science process (CRISP-DM dates from the 1990s) was a loop of business understanding, data preparation, modeling, evaluation and deployment. In practice the “deployment” step was often a notebook or a serialized model thrown over a wall to engineers who rewrote it. A well-known 2015 paper from Google, <em>Hidden Technical Debt in Machine Learning Systems</em>, pointed out that the model is a small box in a large system of data collection, features, serving and monitoring.</p>
+<p>What goes wrong that did not before:</p>
+<ul>
+<li><strong>Silent failure.</strong> A model that degrades does not throw an exception. It returns plausible numbers that are wrong.</li>
+<li><strong>Training-serving skew.</strong> The features computed in training differ from those computed in production (see <a href="../projects/realtime-ml-data.html">real-time ML data</a>).</li>
+<li><strong>Drift.</strong> The world changes, so inputs, relationships and labels shift.</li>
+<li><strong>Delayed truth.</strong> Outcomes (did the customer churn, did the loan default) arrive weeks later.</li>
+<li><strong>Unreproducible experiments.</strong> Without tracking, nobody can say which data and code made the model that is running.</li>
+</ul>
+<p>MLOps is DevOps extended to those problems. Google’s often-cited framing has three levels: manual everything; an automated training pipeline with continuous training; and CI/CD of the pipelines themselves. The standard components are experiment tracking, data and model versioning, feature management, a model registry, serving, monitoring of inputs and predictions, and retraining triggers.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Before MLOps</th>
+<th>MLOps</th>
+<th>Now, with foundation models</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unit of work</td>
+<td>Notebook</td>
+<td>Versioned pipeline</td>
+<td>Often a prompt, an adapter or an API call</td>
+</tr>
+<tr class="even">
+<td>Handoff</td>
+<td>Rewrite for production</td>
+<td>Shared pipeline, model registry</td>
+<td>Shared platform and gateway</td>
+</tr>
+<tr class="odd">
+<td>Testing</td>
+<td>Holdout metric once</td>
+<td>Metric gates in the pipeline, data tests</td>
+<td>Task-level evals, repeated</td>
+</tr>
+<tr class="even">
+<td>Release</td>
+<td>Replace the file</td>
+<td>Shadow, canary, A/B</td>
+<td>Same, plus model-version changes from the provider</td>
+</tr>
+<tr class="odd">
+<td>Monitoring</td>
+<td>Rarely</td>
+<td>Drift, performance, delayed labels</td>
+<td>Quality, cost, safety, latency</td>
+</tr>
+<tr class="even">
+<td>Refresh</td>
+<td>Manual, when someone remembers</td>
+<td>Scheduled or triggered retraining</td>
+<td>Prompt, context and model updates</td>
+</tr>
+</tbody>
+</table>
+<p>Two points on “now”. Most predictive systems (fraud, ranking, forecasting, pricing) are still classic ML and still need classic MLOps, and many teams call them the revenue-critical ones. And for language-model applications, many teams no longer train: they select, prompt, retrieve and adapt. The training pipeline of MLOps is replaced by the prompt-and-evaluation loop, which is where ADLC starts.</p>
+</section>
+<section id="adlc-the-agent-development-lifecycle" class="level2">
+<h2 class="anchored" data-anchor-id="adlc-the-agent-development-lifecycle">ADLC: the agent development lifecycle</h2>
+<p>An <strong>agent</strong> here means a language model running in a loop, choosing actions with tools toward a goal: reading a ticket, querying a database, calling an API, deciding whether it is done. A caveat on the label: ADLC is a young term with no standard definition, and vendors use it differently. I use it for the loop of building, evaluating, releasing and operating such systems, inheriting from both software and ML.</p>
+<p>What breaks the assumptions of the earlier lifecycles:</p>
+<ol type="1">
+<li><strong>Behavior is configured, not coded.</strong> The prompt, the tool descriptions, the retrieved context and the model together decide what happens. A one-word prompt edit can change behavior more than a code change, so it needs the same review, versioning and pipeline.</li>
+<li><strong>The model is a dependency you do not control.</strong> Providers update and retire model versions. Pin versions and re-run your evaluations before switching, as you would for a database upgrade.</li>
+<li><strong>Non-determinism is the baseline.</strong> The same input can take a different path. A unit test that passes once says little; <strong>evals</strong> run a set of tasks with graders (programmatic checks, rubrics, or a model acting as judge calibrated against humans) and report pass rates over repeated runs.</li>
+<li><strong>Actions have side effects.</strong> An agent that can write to systems has a blast radius. The design questions are permissions, least privilege, sandboxes, approvals for risky steps, budgets and a kill switch. Untrusted content the agent reads (web pages, emails, documents) can carry instructions, so prompt injection is a standard threat to model, not an edge case.</li>
+<li><strong>Cost and latency vary per run.</strong> Tokens and tool calls differ by task, so budgets and timeouts are part of the design.</li>
+<li><strong>Observability means traces.</strong> A log line is not enough; you need the full trajectory of steps, tool calls, inputs, outputs, cost and timing, so a bad run can be replayed and turned into a test.</li>
+<li><strong>Autonomy is a release dial.</strong> You do not ship an agent so much as decide how much it may do alone, per action type, and widen that on evidence.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/lc-adlc-loop.svg" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<p>The inner loop (build, evaluate, fix) runs in minutes to hours. The outer loop (release, observe, learn from failures) runs continuously, and its most valuable output is new eval cases. A team that adds each production failure to its eval set gets a test suite that reflects reality, which is the closest thing agents have to regression tests.</p>
+<p>A concrete example: a support agent that handles refund requests.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Autonomy level</th>
+<th>What the agent may do</th>
+<th>Gate to the next level</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shadow</td>
+<td>Reads tickets, drafts a decision, nothing is sent</td>
+<td>Agrees with human agents on most cases, with disagreements reviewed</td>
+</tr>
+<tr class="even">
+<td>Assist</td>
+<td>Suggests; a human clicks to send</td>
+<td>Low override rate, no serious errors over a set period</td>
+</tr>
+<tr class="odd">
+<td>Act with approval</td>
+<td>Issues small refunds; larger ones need approval</td>
+<td>Error and cost within budget, audited samples clean</td>
+</tr>
+<tr class="even">
+<td>Act</td>
+<td>Handles the routine cases alone, escalates the rest</td>
+<td>Continuous monitoring; auto-rollback on a quality drop</td>
+</tr>
+</tbody>
+</table>
+<p>Start simple. Many tasks are better solved by a fixed workflow of model calls whose path you control; an agent that decides its own path earns its extra risk only where the path cannot be known in advance. Multi-agent designs multiply every problem above, so add them only when one agent demonstrably cannot do the job.</p>
+</section>
+<section id="the-four-side-by-side" class="level2">
+<h2 class="anchored" data-anchor-id="the-four-side-by-side">The four side by side</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>SDLC</th>
+<th>DevOps</th>
+<th>MLOps</th>
+<th>ADLC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ships</td>
+<td>Code</td>
+<td>Code, running and observed</td>
+<td>Code, data and a model</td>
+<td>Prompts, tools, context, model, permissions</td>
+</tr>
+<tr class="even">
+<td>Changes without a deploy</td>
+<td>Nothing</td>
+<td>Config, infrastructure</td>
+<td>The world: data drifts</td>
+<td>The model version, retrieved content, user inputs</td>
+</tr>
+<tr class="odd">
+<td>Tests</td>
+<td>Unit, integration, acceptance</td>
+<td>Plus pipelines and canary checks</td>
+<td>Plus data tests, metric gates</td>
+<td>Evals with graders, repeated runs, red teaming</td>
+</tr>
+<tr class="even">
+<td>Release</td>
+<td>Version</td>
+<td>Continuous, reversible</td>
+<td>Shadow, canary, A/B</td>
+<td>Staged autonomy</td>
+</tr>
+<tr class="odd">
+<td>Failure looks like</td>
+<td>Exception, wrong output</td>
+<td>Outage, slow release</td>
+<td>Silent degradation</td>
+<td>Plausible but wrong action, cost spike, unsafe step</td>
+</tr>
+<tr class="even">
+<td>Feedback loop</td>
+<td>Bug reports</td>
+<td>Monitors, incidents</td>
+<td>Drift, delayed labels</td>
+<td>Traces, overrides, user feedback</td>
+</tr>
+<tr class="odd">
+<td>Typical cadence</td>
+<td>Weeks</td>
+<td>Hours</td>
+<td>Days to weeks</td>
+<td>Minutes in the inner loop, continuous outside</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="teams-and-roles" class="level2">
+<h2 class="anchored" data-anchor-id="teams-and-roles">Teams and roles</h2>
+<p>The lifecycles move people as well as tools. A rough progression:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Typical roles</th>
+<th>Team shape</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SDLC</td>
+<td>Product manager, developers, testers, a release or operations handoff</td>
+<td>Functional silos</td>
+</tr>
+<tr class="even">
+<td>DevOps</td>
+<td>Product team with developers and test engineers; site reliability and platform engineers; security embedded</td>
+<td>Stream-aligned product teams on a platform team’s paved road</td>
+</tr>
+<tr class="odd">
+<td>MLOps</td>
+<td>Data scientists, ML engineers, data engineers, ML platform engineers, analytics engineers</td>
+<td>Data science explores, ML engineering productionizes, platform provides the tooling</td>
+</tr>
+<tr class="even">
+<td>ADLC</td>
+<td>AI or agent engineers (software engineers who build with models), domain experts who write and grade evals, an AI platform team, security and governance, reliability</td>
+<td>Product teams on an AI platform, with a small enabling group spreading practice</td>
+</tr>
+</tbody>
+</table>
+<p>A few patterns worth knowing:</p>
+<ul>
+<li><strong>Domain experts become test authors.</strong> In ADLC, “what counts as a good answer” is the specification, and the people who know that are the support lead, the underwriter, the clinician. Engineers cannot write the evals alone.</li>
+<li><strong>The data scientist’s skill moves to measurement.</strong> Designing evals, sampling, judging agreement between graders and humans, and running experiments is the analytics skill set, and it is the scarce one in agent teams.</li>
+<li><strong>The AI platform team is a gateway.</strong> It provides model access with logging and spend limits, a shared tracing and eval service, guardrail libraries and approved tools, so each team does not build its own. This follows the platform pattern from DevOps.</li>
+<li><strong>The enabling team has a lifespan.</strong> A central center of excellence helps in the first year by spreading practice; kept as the only team allowed to build agents, it becomes a bottleneck.</li>
+<li><strong>Titles blur.</strong> ML engineer, AI engineer and software engineer overlap heavily. What matters is who owns the evals, the permissions and the on-call.</li>
+</ul>
+<p>The framework behind much of this vocabulary is <em>Team Topologies</em> (stream-aligned, platform, enabling and complicated-subsystem teams), which maps well to each lifecycle.</p>
+</section>
+<section id="technologies" class="level2">
+<h2 class="anchored" data-anchor-id="technologies">Technologies</h2>
+<p>Names churn quickly; the layers and what they do change slowly. Treat these as examples, not endorsements.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>DevOps</th>
+<th>MLOps</th>
+<th>ADLC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Source and CI</td>
+<td>Git, GitHub Actions, GitLab CI, Jenkins</td>
+<td>Same, plus data versioning (DVC, lakeFS)</td>
+<td>Same, with prompts and eval configs in the repository</td>
+</tr>
+<tr class="even">
+<td>Infrastructure</td>
+<td>Terraform, Kubernetes, containers</td>
+<td>Managed ML platforms (SageMaker, Vertex AI, Databricks), GPUs</td>
+<td>Model gateways, hosted model APIs, sandboxes for tool execution</td>
+</tr>
+<tr class="odd">
+<td>Experiments and tests</td>
+<td>Test frameworks</td>
+<td>MLflow, Weights &amp; Biases</td>
+<td>Eval and tracing tools (Langfuse, LangSmith, Braintrust, promptfoo) and in-house harnesses</td>
+</tr>
+<tr class="even">
+<td>Serving</td>
+<td>Kubernetes, serverless</td>
+<td>KServe, BentoML, managed endpoints</td>
+<td>Model APIs, tool servers (such as MCP), agent frameworks and SDKs</td>
+</tr>
+<tr class="odd">
+<td>Data and context</td>
+<td>Databases</td>
+<td>Feature stores (Feast, Tecton), warehouses</td>
+<td>Retrieval, vector indexes, memory stores</td>
+</tr>
+<tr class="even">
+<td>Observability</td>
+<td>Prometheus, Grafana, Datadog, OpenTelemetry</td>
+<td>Drift and quality monitors (Evidently and others)</td>
+<td>Trace platforms, OpenTelemetry conventions for generative AI</td>
+</tr>
+<tr class="odd">
+<td>Governance</td>
+<td>Policy as code, scanning</td>
+<td>Model cards, registries</td>
+<td>Guardrails, approval flows, audit logs, red teaming</td>
+</tr>
+</tbody>
+</table>
+<p>Two rules help when choosing. Prefer tools that fit the pipeline you already have over a new platform for each lifecycle, since the layers stack. And keep the contract between layers (a trace format, an eval file, a tool schema) in open formats, because the vendor landscape here changes faster than any other part of the stack.</p>
+</section>
+<section id="what-to-carry-forward" class="level2">
+<h2 class="anchored" data-anchor-id="what-to-carry-forward">What to carry forward</h2>
+<ul>
+<li><strong>Keep the earlier loops.</strong> Agents need version control, review, CI and rollback exactly as services do.</li>
+<li><strong>Write the eval before the agent.</strong> A target that can be scored is the new definition of done.</li>
+<li><strong>Treat prompts, tools and configuration as code.</strong> Review, version and deploy them through the pipeline.</li>
+<li><strong>Start at the lowest autonomy that creates value</strong>, and widen it on evidence, per action type.</li>
+<li><strong>Give every eval set and every tool permission an owner</strong>, the same way services have on-call owners.</li>
+<li><strong>Measure the whole loop.</strong> Keep the DORA metrics, and add eval pass rate, cost per task, escalation rate and human override rate.</li>
+<li><strong>Turn every incident into a test.</strong> Production failures are the best eval cases you will get.</li>
+</ul>
+<p>Common failure modes: a “DevOps team” that recreates the wall; an MLOps stack with a registry nobody reads; an agent demo with no eval set, judged by vibes; and write permissions granted before read-only mode has proven itself.</p>
+<p>For the analyst or data scientist, the useful observation is that each lifecycle left a gap that measurement fills: experiments for models, evals and sampling for agents. The people who are good at deciding whether something worked are not a side role in this story. They are the ones who decide when it can be trusted to run alone.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/joakft\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Joaquin Fernandez Tapia</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

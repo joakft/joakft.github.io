@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f6fc"/><stop offset="1" stop-color="#dde6f5"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a6fe0" stop-opacity=".42"/><stop offset="1" stop-color="#3a6fe0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b6c0d4"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cf0"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#3a5082" fill-opacity=".16"/></pattern>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#243a78" flood-opacity=".22"/></filter>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <rect width="600" height="400" fill="url(#dots)"/>
+  <circle cx="478" cy="150" r="150" fill="url(#glow)"/>
+  <g font-family="Menlo, Consolas, monospace" text-anchor="middle">
+    <!-- rising path -->
+    <path d="M70 290 C 140 290 150 250 200 240 S 300 215 350 200 S 420 160 478 150" fill="none" stroke="url(#path)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+    <path d="M70 290 C 140 290 150 250 200 240 S 300 215 350 200 S 420 160 478 150" fill="none" stroke="url(#path)" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <!-- nodes -->
+    <g filter="url(#sh)">
+      <circle cx="70" cy="290" r="36" fill="#ffffff" stroke="#cdd2dc" stroke-width="2"/>
+      <circle cx="200" cy="240" r="38" fill="#ffffff" stroke="#9db8ee" stroke-width="2"/>
+      <circle cx="350" cy="200" r="42" fill="#ffffff" stroke="#3a6fe0" stroke-width="2.5"/>
+      <circle cx="478" cy="150" r="60" fill="url(#blue)"/>
+    </g>
+    <!-- loop arrows (open rings) -->
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M70 258 a32 32 0 1 1 -30 22" stroke="#a9b3c7"/>
+      <path d="M200 206 a34 34 0 1 1 -32 24" stroke="#9db8ee"/>
+      <path d="M350 162 a38 38 0 1 1 -35 26" stroke="#3a6fe0"/>
+    </g>
+    <text x="70" y="295" font-size="13" font-weight="700" fill="#383a42">SDLC</text>
+    <text x="200" y="245" font-size="13" font-weight="700" fill="#383a42">DevOps</text>
+    <text x="350" y="205" font-size="13" font-weight="700" fill="#2b4fa8">MLOps</text>
+    <text x="478" y="156" font-size="16" font-weight="700" fill="#ffffff">ADLC</text>
+    <g font-size="11" fill="#7b8191">
+      <text x="70" y="348">code</text>
+      <text x="200" y="302">+ operations</text>
+      <text x="350" y="266">+ data, models</text>
+      <text x="478" y="236" fill="#2b4fa8">+ agents, evals</text>
+    </g>
+  </g>
+</svg>
